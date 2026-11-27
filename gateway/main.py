@@ -23,10 +23,10 @@ app.add_middleware(
 )
 
 SERVICE_URLS = {
-    "users": "http://user-service:8001",
-    "monsters": "http://monster-service:8002",
-    "teams": "http://team-service:8003",
-    "encounters": "http://encounter-service:8004",
+    "users": "https://user-service:8001",
+    "monsters": "https://monster-service:8002",
+    "teams": "https://team-service:8003",
+    "encounters": "https://encounter-service:8004",
 }
 
 HOP_BY_HOP_HEADERS = {
@@ -50,6 +50,75 @@ async def health_check():
     }
 
 
+# =========================================================
+# MONSTER IMAGE HTTPS PROXY
+# Browser -> Gateway HTTPS -> Monster Service HTTPS
+# =========================================================
+
+@app.get("/static/monsters/{image_filename}")
+async def monster_image_proxy(image_filename: str):
+
+    # Prevent path traversal and invalid filenames
+    allowed_extensions = {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".gif",
+    }
+
+    if (
+        not image_filename
+        or "/" in image_filename
+        or "\\" in image_filename
+        or ".." in image_filename
+    ):
+        return Response(
+            content='{"detail":"Invalid image filename"}',
+            status_code=400,
+            media_type="application/json",
+        )
+
+    extension = "." + image_filename.rsplit(".", 1)[-1].lower()
+
+    if extension not in allowed_extensions:
+        return Response(
+            content='{"detail":"Unsupported image type"}',
+            status_code=400,
+            media_type="application/json",
+        )
+
+    target_url = (
+        f"{SERVICE_URLS['monsters']}"
+        f"/static/monsters/{image_filename}"
+    )
+
+    try:
+        async with httpx.AsyncClient(
+            timeout=30.0,
+            verify="/app/gateway/certs/services-ca-bundle.crt",
+        ) as client:
+
+            upstream_response = await client.get(target_url)
+
+        return Response(
+            content=upstream_response.content,
+            status_code=upstream_response.status_code,
+            media_type=upstream_response.headers.get("content-type"),
+        )
+
+    except httpx.RequestError:
+        return Response(
+            content='{"detail":"Monster image service unavailable"}',
+            status_code=502,
+            media_type="application/json",
+        )
+
+
+# =========================================================
+# GENERAL HTTPS SERVICE FORWARDER
+# =========================================================
+
 async def forward_request(
     service: str,
     path: str,
@@ -72,7 +141,11 @@ async def forward_request(
     body = await request.body()
 
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(
+            timeout=30.0,
+            verify="/app/gateway/certs/services-ca-bundle.crt",
+        ) as client:
+
             upstream_response = await client.request(
                 method=request.method,
                 url=target_url,
@@ -86,10 +159,10 @@ async def forward_request(
             if key.lower() not in HOP_BY_HOP_HEADERS
             and key.lower() not in {
                 "content-length",
-                 "date",
-                 "server",
+                "date",
+                "server",
             }
-}
+        }
 
         return Response(
             content=upstream_response.content,
@@ -104,6 +177,10 @@ async def forward_request(
             media_type="application/json",
         )
 
+
+# =========================================================
+# USER SERVICE
+# =========================================================
 
 @app.api_route(
     "/api/users",
@@ -121,12 +198,17 @@ async def users_proxy(path: str, request: Request):
     return await forward_request("users", path, request)
 
 
+# =========================================================
+# MONSTER SERVICE
+# =========================================================
+
 @app.api_route(
     "/api/monsters",
     methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
 )
 async def monsters_root(request: Request):
     return await forward_request("monsters", "monsters", request)
+
 
 @app.api_route(
     "/api/monsters/players/{path:path}",
@@ -135,12 +217,18 @@ async def monsters_root(request: Request):
 async def monsters_players_proxy(path: str, request: Request):
     return await forward_request("monsters", f"players/{path}", request)
 
+
 @app.api_route(
     "/api/monsters/{path:path}",
     methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
 )
 async def monsters_proxy(path: str, request: Request):
     return await forward_request("monsters", f"monsters/{path}", request)
+
+
+# =========================================================
+# TEAM SERVICE
+# =========================================================
 
 @app.api_route(
     "/api/teams",
@@ -157,6 +245,11 @@ async def teams_root(request: Request):
 async def teams_proxy(path: str, request: Request):
     return await forward_request("teams", path, request)
 
+
+# =========================================================
+# PLAYER ENCOUNTERS
+# =========================================================
+
 @app.api_route(
     "/api/players/{path:path}",
     methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
@@ -164,6 +257,10 @@ async def teams_proxy(path: str, request: Request):
 async def player_encounters_proxy(path: str, request: Request):
     return await forward_request("encounters", f"players/{path}", request)
 
+
+# =========================================================
+# ENCOUNTER SERVICE
+# =========================================================
 
 @app.api_route(
     "/api/encounters",

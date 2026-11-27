@@ -1,4 +1,4 @@
-const TEAM_API_BASE_URL = "http://localhost:8000";
+const TEAM_API_BASE_URL = "https://localhost:8000";
 
 const teamSlots = document.getElementById("team-slots");
 const teamCount = document.getElementById("team-count");
@@ -84,7 +84,7 @@ function renderTeam() {
             let imageUrl = monster.image_url || monster.image || monster.image_path;
 
             if (imageUrl && imageUrl.startsWith("/static/")) {
-                imageUrl = `http://localhost:8002${imageUrl}`;
+                imageUrl = `https://localhost:8000${imageUrl}`;
             }
 
             slot.innerHTML = `
@@ -163,7 +163,7 @@ function renderAvailableMonsters() {
         let imageUrl = monster.image_url || monster.image || monster.image_path;
 
         if (imageUrl && imageUrl.startsWith("/static/")) {
-            imageUrl = `http://localhost:8002${imageUrl}`;
+            imageUrl = `https://localhost:8000${imageUrl}`;
         }
 
         return `

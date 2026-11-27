@@ -1,4 +1,4 @@
-const ENCOUNTER_API = "http://localhost:8000";
+const ENCOUNTER_API = "https://localhost:8000";
 
 const battleTeamContainer = document.getElementById("battle-team");
 const teamValidationMessage = document.getElementById("team-validation-message");
@@ -24,7 +24,7 @@ function getMonsterImageUrl(monster) {
 
     if (imageUrl) {
         if (imageUrl.startsWith("/static/")) {
-            return `http://localhost:8002${imageUrl}`;
+            return `https://localhost:8000${imageUrl}`;
         }
 
         return imageUrl;
@@ -48,7 +48,7 @@ function getMonsterImageUrl(monster) {
     const imageFilename = typeImageMap[monster.monster_type || monster.type];
 
     if (imageFilename) {
-        return `http://localhost:8002/static/monsters/${imageFilename}`;
+        return `https://localhost:8000/static/monsters/${imageFilename}`;
     }
 
     return "";
@@ -631,10 +631,10 @@ async function initializeEncounters() {
 
 initializeEncounters();
 
-const logoutButton = document.getElementById("logout-button");
+const encountersLogoutButton = document.getElementById("logout-button");
 
-if (logoutButton) {
-    logoutButton.addEventListener("click", () => {
+if (encountersLogoutButton) {
+    encountersLogoutButton.addEventListener("click", () => {
         localStorage.removeItem("access_token");
         localStorage.removeItem("user_id");
         localStorage.removeItem("username");

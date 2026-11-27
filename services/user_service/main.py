@@ -36,17 +36,17 @@ from services.user_service.security import (
 
 MONSTER_SERVICE_URL = os.getenv(
     "MONSTER_SERVICE_URL",
-    "http://localhost:8002",
+    "https://localhost:8002",
 )
 
 TEAM_SERVICE_URL = os.getenv(
     "TEAM_SERVICE_URL",
-    "http://localhost:8003",
+    "https://localhost:8003",
 )
 
 ENCOUNTER_SERVICE_URL = os.getenv(
     "ENCOUNTER_SERVICE_URL",
-    "http://localhost:8004",
+    "https://localhost:8004",
 )
 
 STARTER_MONSTERS_ENDPOINT = f"{MONSTER_SERVICE_URL}/players"
@@ -75,6 +75,31 @@ def health_check():
         "status": "healthy",
         "service": "user-service",
     }
+
+
+@app.get("/static/monsters/{image_filename}")
+async def monster_image_proxy(image_filename: str):
+    target_url = f"{SERVICE_URLS['monsters']}/static/monsters/{image_filename}"
+
+    try:
+        async with httpx.AsyncClient(
+            timeout=30.0,
+            verify="/app/gateway/certs/services-ca-bundle.crt",
+        ) as client:
+            upstream_response = await client.get(target_url)
+
+        return Response(
+            content=upstream_response.content,
+            status_code=upstream_response.status_code,
+            media_type=upstream_response.headers.get("content-type"),
+        )
+
+    except httpx.RequestError:
+        return Response(
+            content='{"detail":"Monster image service unavailable"}',
+            status_code=502,
+            media_type="application/json",
+        )
 
 
 # =========================================================

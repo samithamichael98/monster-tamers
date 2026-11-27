@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "https://localhost:8000";
 
 const profileToken = localStorage.getItem("access_token");
 let currentUsername = "Player";
@@ -408,9 +408,21 @@ if (logoutButton) {
 // INITIALIZATION
 // ------------------------------
 
-loadPlayerProfile();
-loadCollectedMonsterCount();
-loadEncounterStatistics();
+async function initializeDashboard() {
+    await loadPlayerProfile();
+
+    const playerId = localStorage.getItem("user_id");
+
+    if (!playerId) {
+        console.error("Player ID not found. Cannot load dashboard data.");
+        return;
+    }
+
+    loadCollectedMonsterCount(playerId);
+    loadEncounterStatistics(playerId);
+}
+
+initializeDashboard();
 
 // Make remove function available for a Remove Photo button
 window.removeProfileImage = removeProfileImage;

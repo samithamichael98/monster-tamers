@@ -19,7 +19,7 @@ Base.metadata.create_all(bind=engine)
 
 MONSTER_SERVICE_URL = os.getenv(
     "MONSTER_SERVICE_URL",
-    "http://localhost:8002",
+    "https://localhost:8002",
 )
 
 

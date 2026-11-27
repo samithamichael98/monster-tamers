@@ -1,5 +1,5 @@
 
-const MONSTER_API_URL = "http://localhost:8000/api/monsters";
+const MONSTER_API_URL = "https://localhost:8000/api/monsters";
 
 const monsterGrid = document.getElementById("monster-grid");
 const monsterSearch = document.getElementById("monster-search");
@@ -63,7 +63,7 @@ function displayMonsters(monsters) {
         let imageUrl = monster.image_url || monster.image || monster.image_path;
 
             if (imageUrl && imageUrl.startsWith("/static/")) {
-            imageUrl = `http://localhost:8002${imageUrl}`;
+            imageUrl = `https://localhost:8000${imageUrl}`;
             }
 
         return `

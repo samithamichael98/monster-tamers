@@ -1,5 +1,5 @@
 
-const HISTORY_API = "http://localhost:8000";
+const HISTORY_API = "https://localhost:8000";
 
 const historyList = document.getElementById("history-list");
 
@@ -33,7 +33,7 @@ function getHistoryMonsterImage(monster) {
     const filename = typeImageMap[monster.monster_type];
 
     if (filename) {
-        return `http://localhost:8002/static/monsters/${filename}`;
+        return `https://localhost:8000/static/monsters/${filename}`;
     }
 
     return "";

@@ -29,9 +29,10 @@ services:
       USER_DB_HOST: user-db
       USER_DB_PORT: "5432"
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-      MONSTER_SERVICE_URL: http://monster-service:8002
-      TEAM_SERVICE_URL: http://team-service:8003
-      ENCOUNTER_SERVICE_URL: http://encounter-service:8004
+      MONSTER_SERVICE_URL: https://monster-service:8002
+      TEAM_SERVICE_URL: https://team-service:8003
+      ENCOUNTER_SERVICE_URL: https://encounter-service:8004
+      SSL_CERT_FILE: /app/services/user_service/certs/services-ca-bundle.crt
     ports:
       - "127.0.0.1:8001:8001"
     depends_on:
@@ -108,8 +109,9 @@ services:
       TEAM_DB_PASSWORD: ${TEAM_DB_PASSWORD}
       TEAM_DB_HOST: team-db
       TEAM_DB_PORT: "5432"
-      MONSTER_SERVICE_URL: http://monster-service:8002
-      TEAM_SERVICE_URL: http://team-service:8003
+      MONSTER_SERVICE_URL: https://monster-service:8002
+      SSL_CERT_FILE: /app/services/monster_service/certs/monster-service.crt
+      TEAM_SERVICE_URL: https://team-service:8003
       ENCOUNTER_SERVICE_URL: http://encounter-service:8004
     ports:
       - "127.0.0.1:8003:8003"
@@ -147,8 +149,9 @@ services:
       ENCOUNTER_DB_PASSWORD: ${ENCOUNTER_DB_PASSWORD}
       ENCOUNTER_DB_HOST: encounter-db
       ENCOUNTER_DB_PORT: "5432"
-      TEAM_SERVICE_URL: http://team-service:8003
-      MONSTER_SERVICE_URL: http://monster-service:8002
+      TEAM_SERVICE_URL: https://team-service:8003
+      MONSTER_SERVICE_URL: https://monster-service:8002
+      SSL_CERT_FILE: /app/services/encounter_service/certs/services-ca-bundle.crt
     ports:
       - "127.0.0.1:8004:8004"
     depends_on:

@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "https://localhost:8000";
 
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");

@@ -25,12 +25,12 @@ Base.metadata.create_all(bind=engine)
 
 TEAM_SERVICE_URL = os.getenv(
     "TEAM_SERVICE_URL",
-    "http://localhost:8003",
+    "https://localhost:8003",
 )
 
 MONSTER_SERVICE_URL = os.getenv(
     "MONSTER_SERVICE_URL",
-    "http://localhost:8002",
+    "https://localhost:8002",
 )
 
 
