@@ -69,7 +69,7 @@ services:
     container_name: monster-tamers-monster-service
     restart: unless-stopped
     volumes:
-      - ./static:/app/staticdocker
+      - ./static:/app/static
     environment:
       MONSTER_DB_PASSWORD: ${MONSTER_DB_PASSWORD}
       MONSTER_DB_HOST: monster-db

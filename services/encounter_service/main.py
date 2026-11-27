@@ -318,7 +318,7 @@ def create_encounter(
             difficulty=difficulty,
             wild_monster_id=request.wild_monster_id,
             outcome=outcome,
-            eam_monster_ids=request.team_monster_ids,
+            team_monster_ids=request.team_monster_ids,
         )
 
         db.add(encounter)

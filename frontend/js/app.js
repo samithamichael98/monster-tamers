@@ -384,14 +384,9 @@ async function loadEncounterStatistics(playerId) {
 // LOGOUT
 // ------------------------------
 
-document.addEventListener("DOMContentLoaded", () => {
-    const logoutButton = document.getElementById("logout-button");
+const logoutButton = document.getElementById("logout-button");
 
-    if (!logoutButton) {
-        console.log("Logout button not found on this page.");
-        return;
-    }
-
+if (logoutButton) {
     logoutButton.addEventListener("click", () => {
         console.log("Logging out...");
 
@@ -404,7 +399,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     console.log("Logout handler attached successfully!");
-});
+} else {
+    console.error("Logout button not found!");
+}
 
 
 // ------------------------------

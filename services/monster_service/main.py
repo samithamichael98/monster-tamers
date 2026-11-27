@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from services.monster_service.database import Base, engine, get_db
 from services.monster_service import models
 from services.monster_service.schemas import MonsterResponse, MonsterAcquire
+from services.monster_service.seed_monsters import seed_monsters
 
 app = FastAPI(
     title="Myth.exe - Monster Service",
@@ -18,6 +19,9 @@ STATIC_DIR = Path(__file__).resolve().parents[2] / "static"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 Base.metadata.create_all(bind=engine)
+
+with Session(engine) as db:
+    seed_monsters(db)
 
 
 @app.get("/health")

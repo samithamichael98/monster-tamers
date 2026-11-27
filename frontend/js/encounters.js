@@ -630,3 +630,16 @@ async function initializeEncounters() {
 }
 
 initializeEncounters();
+
+const logoutButton = document.getElementById("logout-button");
+
+if (logoutButton) {
+    logoutButton.addEventListener("click", () => {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("username");
+        localStorage.removeItem("user_email");
+
+        window.location.href = "login.html";
+    });
+}

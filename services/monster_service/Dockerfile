@@ -10,6 +10,8 @@ COPY services/ ./services/
 
 COPY static/ ./static/
 
+COPY data/ ./data/
+
 RUN useradd --create-home appuser
 
 USER appuser
