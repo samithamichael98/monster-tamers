@@ -1,6 +1,10 @@
 # Myth.exe
 
-Myth.exe is a FastAPI-based microservices application for a monster-collection and encounter game. The system consists of four independently deployed microservices, each with its own PostgreSQL database, orchestrated using Docker Compose.
+Myth.exe is a monster-collection and encounter game built using a microservices architecture. The application consists of four independently deployed backend microservices, an API Gateway, a graphical frontend, and separate PostgreSQL databases for each service.
+
+The application is orchestrated using Docker Compose, allowing the services and their databases to be run together in a containerized environment.
+
+---
 
 ## 1. Group Information
 
@@ -13,32 +17,34 @@ Myth.exe is a FastAPI-based microservices application for a monster-collection a
 | 3 | Sara Xxx | s.xxx10@studenti.unipi.it |
 | 4 | Ebin Neelankavil Lenin | e.neelankavillenin@studenti.unipi.it |
 
+---
+
 ## 2. Architecture
 
-The application currently consists of four microservices:
+The application consists of four independently deployed microservices and an API Gateway:
 
-- **User Service:** User registration, login and profiles.
+- **User Service:** User registration, login, authentication and profiles.
 - **Monster Service:** Monster catalogue and player collections.
 - **Team Service:** Player teams and team validation.
-- **Encounter Service:** Encounter resolution and encounter history.
+- **Encounter Service:** Encounter resolution, battle results and encounter history.
+- **API Gateway:** Central entry point that routes client requests to the appropriate microservice.
 
-Each service owns a separate PostgreSQL database. Services communicate with one another through HTTP requests over the Docker network.
+Each service owns a separate PostgreSQL database. Services communicate with one another through HTTP requests over the Docker network. Client requests to backend services are routed through the API Gateway.
 
 ### Architecture Diagram
 
 ![Myth.exe Architecture](docs/architecture/architecture.png)
 
-The API Gateway is included in the planned architecture but has not yet been implemented. Currently, clients access the four services directly through their individual ports.
-
 ### Service Overview
 
 | Service | Port | Responsibility |
 |---|---:|---|
-| User Service | 8001 | User accounts and profiles |
+| Frontend | 3000 | Game interface |
+| API Gateway | 8000 | Central entry point and request routing |
+| User Service | 8001 | User accounts, authentication and profiles |
 | Monster Service | 8002 | Monster catalogue and collections |
 | Team Service | 8003 | Player teams |
-| Encounter Service | 8004 | Encounters and history |
-| API Gateway | Planned | Central entry point for service requests |
+| Encounter Service | 8004 | Encounters, battle results and history |
 
 ### Database Overview
 
@@ -49,28 +55,34 @@ The API Gateway is included in the planned architecture but has not yet been imp
 | Team database | 5435 | `team_db` | `team_service` |
 | Encounter database | 5436 | `encounter_db` | `encounter_service` |
 
+---
+
 ## 3. OpenAPI Specifications
 
-The following OpenAPI JSON specifications are available in the `docs/` directory:
+The OpenAPI JSON specifications are available in the `docs/` directory:
 
 - [User Service OpenAPI](docs/user-service-openapi.json)
 - [Monster Service OpenAPI](docs/monster-service-openapi.json)
 - [Team Service OpenAPI](docs/team-service-openapi.json)
 - [Encounter Service OpenAPI](docs/encounter-service-openapi.json)
-- [API Gateway OpenAPI — Planned](docs/api-gateway-openapi.json)
 
-**Important:** The API Gateway OpenAPI document describes a proposed API contract. The API Gateway itself is not implemented or currently accessible.
+The API Gateway provides a centralized entry point for accessing the backend microservices.
 
 ### Interactive Swagger Documentation
 
-FastAPI provides interactive Swagger UI for each implemented service:
+FastAPI provides interactive Swagger UI for the API Gateway and individual services:
 
-| Service | Swagger UI |
+| Component | Swagger UI |
 |---|---|
+| API Gateway | http://localhost:8000/docs |
 | User Service | http://localhost:8001/docs |
 | Monster Service | http://localhost:8002/docs |
 | Team Service | http://localhost:8003/docs |
 | Encounter Service | http://localhost:8004/docs |
+
+Clients should normally access backend functionality through the API Gateway on port `8000`.
+
+---
 
 ## 4. Implementation Status
 
@@ -79,12 +91,13 @@ The following table summarizes the current implementation status.
 | Functionality | Status |
 |---|---|
 | User registration | Implemented |
-| User login | Implemented |
+| User login and authentication | Implemented |
 | User profile retrieval | Implemented |
+| Profile image upload and persistence | Implemented |
 | Monster catalogue | Implemented |
 | Player monster collection | Implemented |
 | Monster acquisition through encounters | Implemented |
-| Team creation | Implemented |
+| Team creation and management | Implemented |
 | Team validation and monster limits | Implemented |
 | Team replacement and removal | Implemented |
 | Team power calculation | Implemented |
@@ -92,17 +105,22 @@ The following table summarizes the current implementation status.
 | Encounter resolution | Implemented |
 | Encounter result details | Implemented |
 | Encounter history | Implemented |
-| Player progress persistence | Implemented; end-to-end verification pending |
-| Complete monster image coverage | Partially implemented |
-| API Gateway | Planned |
-| Graphical frontend | Not implemented |
+| Player progress and statistics | Implemented |
+| Battle result interface | Implemented |
+| Graphical frontend | Implemented |
+| API Gateway | Implemented |
+| Docker Compose orchestration | Implemented |
 | HTTPS configuration | Not implemented |
 
-The backend currently provides the main functionality for user management, monster collections, team management and encounter processing.
+The application provides the main functionality for user management, monster collections, team management and encounter processing.
 
-The encounter service calculates encounter difficulty and resolves outcomes using the implemented game rules. Successful encounters can reward players with the corresponding monster.
+Players can register and authenticate, collect monsters, create teams, participate in encounters, view battle results and review their encounter history.
 
-The API Gateway, graphical frontend and HTTPS configuration remain future development tasks.
+The API Gateway provides a centralized entry point for client requests and routes them to the appropriate backend microservice.
+
+The application is actively under development, and additional improvements and features may be introduced.
+
+---
 
 ## 5. Requirements
 
@@ -111,6 +129,8 @@ Install the following before running the project:
 - Docker Desktop or Docker Engine with Docker Compose
 - Git
 - Python 3.13 or newer for local development and testing
+
+---
 
 ## 6. Running the Application
 
@@ -140,6 +160,8 @@ Do not commit real database passwords or JWT secrets to GitHub.
 
 ### 6.3 Build and Start the Services
 
+Build and start the application using Docker Compose:
+
 ```bash
 docker compose up --build -d
 ```
@@ -156,13 +178,33 @@ View all service logs:
 docker compose logs -f
 ```
 
-View an individual service log:
+View logs for an individual service:
 
 ```bash
 docker compose logs -f user-service
 ```
 
-### 6.4 Check Service Health
+To rebuild a specific service:
+
+```bash
+docker compose up -d --build user-service
+```
+
+### 6.4 Access the Application
+
+| Component | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| API Gateway | http://localhost:8000 |
+| API Gateway Swagger | http://localhost:8000/docs |
+| User Service Swagger | http://localhost:8001/docs |
+| Monster Service Swagger | http://localhost:8002/docs |
+| Team Service Swagger | http://localhost:8003/docs |
+| Encounter Service Swagger | http://localhost:8004/docs |
+
+*The frontend URL is available when the frontend container is included in Docker Compose and its port is mapped to `3000`.*
+
+### 6.5 Check Service Health
 
 ```bash
 curl http://127.0.0.1:8001/health
@@ -173,7 +215,17 @@ curl http://127.0.0.1:8004/health
 
 Each service should return a healthy response.
 
+---
+
 ## 7. API Endpoints
+
+The API Gateway acts as the centralized entry point for client requests. It forwards requests to the appropriate microservice.
+
+The backend services also expose their own endpoints on their individual ports for development, testing and debugging.
+
+For normal application usage, clients should communicate with the API Gateway on port `8000`.
+
+For request parameters and response schemas, refer to the individual OpenAPI specifications and Swagger documentation.
 
 ### User Service — Port 8001
 
@@ -213,25 +265,29 @@ Each service should return a healthy response.
 
 For request parameters and response schemas, refer to the individual OpenAPI specifications.
 
+---
+
 ## 8. Example API Request
 
-The following example creates an encounter using player 1, team 4 and wild monster 4.
+The following example creates an encounter through the API Gateway using a player, three team monster IDs and a wild monster.
 
 ```bash
-curl -X POST http://127.0.0.1:8004/encounters \
+curl -X POST http://127.0.0.1:8000/api/encounters \
   -H "Content-Type: application/json" \
   -d '{
     "player_id": 1,
-    "team_id": 4,
+    "team_monster_ids": [1, 2, 3],
     "wild_monster_id": 4
   }'
 ```
 
-The backend calculates encounter difficulty automatically. It is not supplied by the client.
+The backend calculates encounter difficulty automatically and resolves the outcome using the implemented game rules. Difficulty is not supplied by the client.
+
+---
 
 ## 9. Running Tests
 
-The project includes automated tests for the four microservices.
+The project includes automated tests for the microservices.
 
 From the project root, create and activate a virtual environment:
 
@@ -254,6 +310,8 @@ python -m pytest -v
 
 The tests use isolated test databases and mock service interactions where appropriate. Required environment variables must be configured for service imports.
 
+---
+
 ## 10. Stopping the Application
 
 Stop containers while preserving database data:
@@ -269,6 +327,8 @@ docker compose down -v
 ```
 
 Use the second command only when you intentionally want to reset all local database data.
+
+---
 
 ## 11. Troubleshooting
 
@@ -296,15 +356,36 @@ docker compose up --build -d
 
 ### Port Already in Use
 
-Stop the process using the port, or change the host-side port mapping in `docker-compose.yml`. Do not change the container ports used for service-to-service communication.
+Stop the process using the port, or change the host-side port mapping in `docker-compose.yml`.
+
+Do not change the container ports used for service-to-service communication.
+
+### API Gateway Cannot Reach a Service
+
+Check that all backend containers are running:
+
+```bash
+docker compose ps
+```
+
+Check the Gateway logs:
+
+```bash
+docker compose logs -f gateway
+```
+
+Make sure the backend services are running and their service names and ports are correctly configured in the Docker Compose network.
+
+---
 
 ## 12. Additional Information
 
-- Each microservice is independently deployed.
+- The application uses a microservices architecture.
 - Each microservice owns its own PostgreSQL database.
-- Docker Compose manages the services and their database containers.
-- Service-to-service communication uses HTTP.
-- The API Gateway and graphical frontend are planned but not yet implemented.
-- The project is under active development, and some functionality remains incomplete.
+- Docker Compose manages the backend services and databases.
+- The API Gateway provides a centralized entry point for backend requests.
+- Service-to-service communication uses HTTP over the Docker network.
+- The graphical frontend provides the player interface for interacting with the game.
+- The project is under active development, and additional features and improvements may be introduced.
 
 This repository represents the current development state of Myth.exe for the second optional submission. The implementation status is documented to support review and feedback.
