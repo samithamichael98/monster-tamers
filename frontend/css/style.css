@@ -1,0 +1,2202 @@
+/* =========================
+   GLOBAL
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0b0b14;
+    color: #f1f1f5;
+}
+
+/* =========================
+   AUTH PAGES
+========================= */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+
+    background:
+        linear-gradient(
+            rgba(7, 7, 15, 0.55),
+            rgba(7, 7, 15, 0.75)
+        ),
+        url("../images/auth-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card {
+    width: 100%;
+    padding: 40px;
+    background: #151522;
+    border: 1px solid #34304b;
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.auth-card .logo {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 30px;
+    color: white;
+}
+
+.logo span {
+    color: #8b5cf6;
+}
+
+.auth-card h2 {
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 10px;
+    color: #f5f3ff;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #a1a1b5;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.auth-card .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.auth-card label {
+    color: #d4d4e4;
+    font-size: 14px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 14px 16px;
+    background: #0b0b14;
+    color: white;
+    border: 1px solid #343449;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+.auth-card input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.auth-card button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #8b5cf6, #6d45d9);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.auth-card button:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.auth-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-message {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 15px;
+    color: #f87171;
+}
+
+.auth-switch {
+    text-align: center;
+    color: #a1a1b5;
+    font-size: 14px;
+    margin-top: 25px;
+}
+
+.auth-switch a {
+    color: #a78bfa;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   DASHBOARD
+========================= */
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../images/dashboard-bg.png");
+    background-size: cover;
+    background-position: center;
+    filter: blur(5px);
+    transform: scale(1.05);
+    z-index: -2;
+}
+
+.app::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 7, 20, 0.65);
+    z-index: -1;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #11111d;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #252538;
+}
+
+.sidebar .logo {
+    font-size: 28px;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar nav a {
+    text-decoration: none;
+    color: #a5a5b8;
+    padding: 14px;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #26213e;
+    color: #a78bfa;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    color: #88889b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.sidebar {
+    width: 280px;
+    min-height: 100vh;
+    padding: 24px 16px;
+
+    display: flex;
+    flex-direction: column;
+
+    position: relative;
+    flex-shrink: 0;
+
+    /* Sidebar background image */
+    background-image:
+        linear-gradient(
+            rgba(10, 8, 25, 0.72),
+            rgba(10, 8, 25, 0.82)
+        ),
+        url("../images/sidebar-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    /* Sidebar appearance */
+    border-right: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* Main content */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+/* Header */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    color: #9292a5;
+}
+
+.player-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Logout */
+.logout-button {
+    background: #272238;
+    border: 1px solid #3b3159;
+    color: #c4b5fd;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.logout-button:hover {
+    background: #3b3159;
+}
+
+/* Welcome */
+.welcome-card {
+    background: linear-gradient(135deg, #211638, #142344);
+    border: 1px solid #39305c;
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 30px;
+}
+
+.eyebrow {
+    color: #a78bfa;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.welcome-card h1 {
+    font-size: 38px;
+    margin-bottom: 15px;
+    line-height: 1.3;
+}
+
+.welcome-card p {
+    color: #b8b8ca;
+    margin-bottom: 20px;
+}
+
+/* Buttons */
+button {
+    background: #8b5cf6;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #7c3aed;
+    transform: translateY(-2px);
+}
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: #151522;
+    border: 1px solid #262638;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.stat-card p {
+    color: #9292a5;
+    margin-bottom: 15px;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    color: #a78bfa;
+}
+
+/* Quick actions */
+.content-section {
+    margin-top: 20px;
+}
+
+.section-header {
+    margin-bottom: 20px;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.action-card {
+    background: #151522;
+    border: 1px solid #262638;
+    padding: 25px;
+    border-radius: 15px;
+    transition: 0.2s;
+}
+
+.action-card:hover {
+    border-color: #8b5cf6;
+    transform: translateY(-3px);
+}
+
+.action-card h3 {
+    margin-bottom: 12px;
+}
+
+.action-card p {
+    color: #9292a5;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        width: 210px;
+    }
+}
+
+@media (max-width: 600px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .welcome-card {
+        padding: 25px;
+    }
+
+    .welcome-card h1 {
+        font-size: 28px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 28px 22px;
+    }
+}
+
+
+/* =========================================
+   MONSTER COLLECTION PAGE
+========================================= */
+
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.collection-header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.collection-header p {
+    color: #aaa;
+}
+
+.collection-counter {
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 16px;
+    padding: 18px 24px;
+    text-align: center;
+}
+
+.collection-counter span {
+    display: block;
+    color: #b9a8e8;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.collection-counter strong {
+    font-size: 28px;
+    color: #c084fc;
+}
+
+/* Search and filter */
+
+.collection-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.collection-controls input,
+.collection-controls select {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    background: rgba(15, 12, 30, 0.85);
+    color: #fff;
+    outline: none;
+    font-size: 14px;
+}
+
+.collection-controls input {
+    flex: 1;
+}
+
+.collection-controls input:focus,
+.collection-controls select:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.15);
+}
+
+.collection-controls input::placeholder {
+    color: #888;
+}
+
+/* Monster grid */
+
+.monster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+/* Monster card */
+
+.monster-card {
+    background: rgba(17, 13, 32, 0.82);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.monster-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(192, 132, 252, 0.65);
+}
+
+.monster-image {
+    height: 220px;
+    background: rgba(30, 20, 50, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.monster-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.monster-image-placeholder {
+    font-size: 80px;
+}
+
+.monster-card-content {
+    padding: 18px;
+}
+
+.monster-card-content h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.monster-type {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+    margin-bottom: 14px;
+}
+
+.monster-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.monster-stat {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 5px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.monster-stat span {
+    display: block;
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 5px;
+}
+
+.monster-stat strong {
+    font-size: 14px;
+    color: #fff;
+}
+
+.monster-card-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.monster-card-button:hover {
+    opacity: 0.85;
+}
+
+/* Empty state */
+
+.monster-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(17, 13, 32, 0.7);
+    border: 1px dashed rgba(168, 85, 247, 0.3);
+    border-radius: 18px;
+}
+
+.monster-empty h3 {
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+
+.monster-empty p {
+    color: #aaa;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .collection-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .collection-controls {
+        flex-direction: column;
+    }
+
+    .monster-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+}
+
+/* Monster collection alignment fix */
+.monster-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.monster-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.monster-image {
+    width: 100%;
+    overflow: hidden;
+}
+
+.monster-image img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    display: block;
+}
+
+.monster-card-content {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Two stats now: ATK and DEF */
+.monster-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.monster-stat {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Responsive layout */
+@media (max-width: 1200px) {
+    .monster-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .monster-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .monster-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.action-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================
+   MY TEAM PAGE
+========================= */
+
+.team-slots-section,
+.available-monsters-section {
+    margin-top: 30px;
+}
+
+.team-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.team-slot {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.team-slot-image {
+    height: 220px;
+    overflow: hidden;
+}
+
+.team-slot-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.team-slot-content {
+    padding: 20px;
+}
+
+.team-slot-content h3 {
+    margin-bottom: 10px;
+}
+
+.empty-team-slot {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    color: #aaa;
+}
+
+.empty-slot-icon {
+    width: 70px;
+    height: 70px;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 18px;
+}
+
+.empty-team-slot h3 {
+    margin-bottom: 8px;
+}
+
+.team-slots-section #team-count {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    font-weight: bold;
+}
+
+.add-team-button,
+.remove-team-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 18px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.add-team-button:hover,
+.remove-team-button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.add-team-button {
+    background: #7c5cff;
+    color: white;
+}
+
+.remove-team-button {
+    background: rgba(220, 70, 70, 0.15);
+    color: #ff7070;
+    border: 1px solid rgba(220, 70, 70, 0.3);
+}
+
+.available-monsters-section {
+    margin-top: 45px;
+}
+
+.available-monsters-section .monster-grid {
+    margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .team-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .team-slots {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================
+   MY TEAM PAGE - LAYOUT FIX
+========================= */
+
+.team-slots-section {
+    margin-top: 25px;
+}
+
+.team-slots-section .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.team-slots-section #team-count {
+    margin: 0;
+}
+
+/* Make the 3 team slots more compact */
+.team-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 0;
+}
+
+.team-slot {
+    min-width: 0;
+    min-height: 280px;
+    height: 280px;
+    box-sizing: border-box;
+}
+
+/* Empty slots */
+.empty-team-slot {
+    min-height: 280px;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Empty slot icon */
+.empty-slot-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 30px;
+    margin-bottom: 14px;
+}
+
+/* Available monsters section */
+.available-monsters-section {
+    margin-top: 35px;
+}
+
+.available-monsters-section .section-header {
+    margin-bottom: 18px;
+}
+
+.available-monsters-section .monster-grid {
+    margin-top: 0;
+}
+
+/* Responsive layout */
+@media (max-width: 1100px) {
+    .team-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .team-slots {
+        grid-template-columns: 1fr;
+    }
+
+    .team-slot {
+        height: 260px;
+        min-height: 260px;
+    }
+
+    .empty-team-slot {
+        min-height: 260px;
+    }
+}
+
+/* My Team: compact selected monster cards */
+.team-slot {
+    height: 320px;
+    min-height: 320px;
+    overflow: hidden;
+}
+
+.team-slot-image {
+    height: 150px;
+    min-height: 150px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.team-slot-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.team-slot-content {
+    padding: 12px 16px;
+}
+
+.team-slot-content h3 {
+    margin: 0 0 8px;
+}
+
+.team-slot-content .monster-stats {
+    margin-top: 8px;
+}
+
+.team-slot-content .remove-team-button {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* Fix Active Team card clipping */
+.team-slot {
+    height: auto !important;
+    min-height: 320px;
+    overflow: visible !important;
+}
+
+.team-slot-image {
+    height: 150px;
+    min-height: 150px;
+}
+
+.team-slot-content {
+    padding-bottom: 18px;
+}
+
+.team-slot-content .remove-team-button {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100%;
+    margin-top: 15px;
+    position: relative;
+}
+
+/* Fix consistent sidebar sizing across all pages */
+.sidebar .logo {
+    font-size: 28px !important;
+}
+
+.sidebar nav a {
+    font-size: 16px !important;
+    line-height: 1.4;
+    padding: 14px;
+}
+
+/* Player controls at the bottom of the sidebar */
+.sidebar {
+    min-height: 100vh;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar-player-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+}
+
+.sidebar-player-badge span {
+    font-size: 16px;
+}
+
+.sidebar-logout-button {
+    width: 100%;
+}
+
+/* Keep sidebar controls visible without scrolling */
+.sidebar {
+    height: 100vh;
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar nav {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    flex-shrink: 0;
+    padding-top: 15px;
+}
+
+/* ================================
+   ENCOUNTERS PAGE
+================================ */
+
+.encounter-team-section,
+.wild-monsters-section {
+    margin-bottom: 30px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.section-header h3 {
+    margin-bottom: 8px;
+}
+
+.section-header p {
+    color: #a0a0b8;
+    margin: 0;
+}
+
+
+/* Battle Team */
+
+.battle-team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.battle-team-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.battle-monster-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 14px;
+    background: rgba(139, 92, 246, 0.15);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+    flex-shrink: 0;
+}
+
+.battle-monster-info h4 {
+    margin: 0 0 8px;
+}
+
+.monster-type {
+    display: inline-block;
+    color: #a78bfa;
+    font-size: 13px;
+}
+
+.empty-team-message {
+    grid-column: 1 / -1;
+    padding: 30px;
+    text-align: center;
+    border: 1px dashed rgba(139, 92, 246, 0.4);
+    border-radius: 15px;
+}
+
+.empty-team-message h3 {
+    margin-bottom: 10px;
+}
+
+
+/* Team Validation */
+
+.encounter-message {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.validation-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.validation-success {
+    background: rgba(34, 197, 94, 0.1);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+
+/* Wild Monsters */
+
+.wild-monsters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.wild-monster-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 22px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.wild-monster-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 92, 246, 0.5);
+}
+
+.wild-monster-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    background: rgba(139, 92, 246, 0.12);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 48px;
+}
+
+.wild-monster-details {
+    text-align: center;
+}
+
+.wild-monster-details h3 {
+    margin-bottom: 8px;
+}
+
+.monster-difficulty {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+}
+
+.monster-difficulty span {
+    color: #a0a0b8;
+    font-size: 13px;
+}
+
+.monster-difficulty strong {
+    color: #fbbf24;
+}
+
+
+/* Attack Button */
+
+.attack-button {
+    width: 100%;
+    margin-top: 5px;
+}
+
+.attack-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Battle Result */
+
+.battle-result-section {
+    text-align: center;
+}
+
+.battle-result-icon {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.battle-victory,
+.battle-defeat,
+.battle-loading,
+.battle-error {
+    padding: 30px;
+    border-radius: 18px;
+}
+
+.battle-victory {
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.battle-defeat {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.battle-victory h2 {
+    color: #86efac;
+    font-size: 32px;
+}
+
+.battle-defeat h2 {
+    color: #fca5a5;
+    font-size: 32px;
+}
+
+.battle-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.battle-stats div {
+    min-width: 150px;
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.battle-stats span {
+    display: block;
+    color: #a0a0b8;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.battle-stats strong {
+    font-size: 24px;
+}
+
+.battle-reward {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.battle-reward h3 {
+    color: #fbbf24;
+}
+
+.battle-tip {
+    color: #a0a0b8;
+    margin-top: 20px;
+}
+
+.battle-error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+
+/* Secondary Button */
+
+.secondary-button {
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: #c4b5fd;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.secondary-button:hover {
+    background: rgba(139, 92, 246, 0.22);
+}
+
+
+/* Utility */
+
+.hidden {
+    display: none !important;
+}
+
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .wild-monsters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .battle-team-grid,
+    .wild-monsters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .battle-stats {
+        flex-direction: column;
+    }
+
+    .battle-team-card {
+        padding: 15px;
+    }
+}
+
+/* =========================
+   APP LAYOUT FIX
+========================= */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.app-container .sidebar {
+    flex-shrink: 0;
+}
+
+.app-container .main-content {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+/* Same fantasy background on Encounters page */
+body.encounters-page::before {
+     content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../images/dashboard-bg.png");
+    background-size: cover;
+    background-position: center;
+    filter: blur(5px);
+    transform: scale(1.05);
+    z-index: -2;
+}
+
+/* Dark overlay to keep text readable */
+body.encounters-page::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 7, 20, 0.65);
+    z-index: -1;
+}
+
+
+/* =========================================
+   ENCOUNTERS - BATTLE TEAM IMAGE ALIGNMENT
+   ========================================= */
+
+.encounters-page .battle-team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.encounters-page .battle-team-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.encounters-page .battle-monster-image {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.encounters-page .battle-monster-image img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+
+/* Battle Team image fix */
+.battle-team-card {
+    overflow: hidden;
+}
+
+.battle-monster-image {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.battle-monster-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+
+/* ================================
+   WILD MONSTER CARD ALIGNMENT FIX
+================================ */
+
+.wild-monsters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.wild-monster-card {
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Fixed image area */
+.wild-monster-image {
+    width: 100%;
+    height: 240px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+/* Keep monster artwork inside its card */
+.wild-monster-image img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+
+/* Keep card content consistent */
+.wild-monster-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Keep attack button at bottom */
+.wild-monster-card .attack-button {
+    margin-top: auto;
+}
+
+/* Encounters page heading hierarchy */
+
+/* Main page title */
+.encounters-page .page-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+/* Your Battle Team section */
+.encounter-team-section .section-header {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 24px;
+}
+
+/* Section heading */
+.encounter-team-section .section-header h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Description */
+.encounter-team-section .section-header p {
+    font-size: 14px;
+    opacity: 0.7;
+    margin: 0;
+}
+
+/* Wild Monsters section */
+.wild-monsters-section .section-header {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 24px;
+}
+
+.wild-monsters-section .section-header h3 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.wild-monsters-section .section-header p {
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+/* ==============================
+   HISTORY PAGE LAYOUT FIX
+================================ */
+
+.history-page .main-content {
+    width: 100%;
+    min-width: 0;
+}
+
+.history-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin: 28px 0;
+}
+
+.history-stat-card {
+    min-height: 150px;
+    padding: 24px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.history-stat-card h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.history-stat-card .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 16px 0 0;
+    color: #a78bfa;
+}
+
+/* History section */
+.history-section {
+    margin-top: 32px;
+}
+
+.history-section-header {
+    margin-bottom: 24px;
+}
+
+.history-filters {
+    display: flex;
+    gap: 10px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .history-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .history-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-stat-card {
+        min-height: 120px;
+    }
+}
+
+
+
+/* =========================================
+   MYTH.exe - Battle History Layout Fix
+   ========================================= */
+
+#history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+/* Individual battle card */
+.history-card {
+    display: grid;
+    grid-template-columns: minmax(400px, 2fr) minmax(220px, 1fr) 160px 180px;
+    align-items: center;
+    gap: 24px;
+
+    width: 100%;
+    padding: 24px;
+
+    background: #151421;
+    border: 1px solid rgba(167, 139, 250, 0.15);
+    border-radius: 18px;
+    box-sizing: border-box;
+}
+
+.history-card h4 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: #a6a2bb;
+}
+
+/* Player team */
+.history-team-column {
+    min-width: 0;
+}
+
+.history-team-monsters {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: nowrap;
+}
+
+.history-team-monster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.history-team-monster-image {
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.history-team-monster-image img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.history-team-monster-name {
+    color: #e6e1f5;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.history-team-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    background: rgba(139, 92, 246, 0.08);
+    border-radius: 14px;
+    font-size: 32px;
+}
+
+/* Wild monster */
+.history-wild-column {
+    min-width: 0;
+}
+
+.history-wild-monster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.history-wild-image {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.history-wild-image img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.history-wild-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.history-wild-info strong {
+    color: #f0edf8;
+    font-size: 15px;
+}
+
+.history-wild-info .monster-type {
+    color: #a6a2bb;
+    font-size: 13px;
+}
+
+/* Result */
+.history-result-column {
+    min-width: 0;
+}
+
+.history-outcome {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.victory-badge {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.defeat-badge {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* Date */
+.history-date-column {
+    min-width: 0;
+}
+
+.history-date {
+    color: #c4bddb;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Older battles with no saved team IDs */
+.history-old-battle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #a6a2bb;
+}
+
+.history-old-battle span {
+    font-size: 24px;
+}
+
+.history-old-battle p {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Empty/error messages */
+.history-empty,
+.history-error {
+    padding: 30px;
+    background: #151421;
+    border: 1px solid rgba(167, 139, 250, 0.15);
+    border-radius: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .history-card {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .history-card {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .history-team-monsters {
+        gap: 8px;
+    }
+
+    .history-team-monster-image,
+    .history-team-image-placeholder {
+        width: 75px;
+        height: 75px;
+    }
+
+    .history-wild-image {
+        width: 75px;
+        height: 75px;
+    }
+}
+
+
+/* Profile avatar image */
+.avatar {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.profile-avatar-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    z-index: 2;
+}
+
+#sidebar-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#sidebar-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+
+/* ==============================
+   Battle Modal
+============================== */
+
+#battle-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+}
+
+#battle-modal.hidden {
+    display: none;
+}
+
+.battle-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 5, 20, 0.78);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: battleFadeIn 0.25s ease;
+}
+
+.battle-modal-content {
+    width: min(520px, 100%);
+    padding: 35px;
+    border-radius: 24px;
+    text-align: center;
+    background: linear-gradient(145deg, #251738, #120d25);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+    animation: battlePopIn 0.35s ease;
+}
+
+.battle-modal-content h2 {
+    font-size: 2.4rem;
+    margin: 15px 0 10px;
+}
+
+.modal-victory h2 {
+    color: #68f0a2;
+}
+
+.modal-defeat h2 {
+    color: #ff8a9b;
+}
+
+.battle-modal-content p {
+    color: #ddd6eb;
+    font-size: 1.05rem;
+}
+
+.battle-modal-icon {
+    font-size: 4rem;
+    animation: battleIconPulse 1.5s ease-in-out infinite;
+}
+
+.battle-modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.battle-modal-stat {
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.battle-modal-stat span {
+    display: block;
+    color: #b9b0cc;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.battle-modal-stat strong {
+    font-size: 1.8rem;
+    color: white;
+}
+
+.battle-modal-reward {
+    margin: 20px 0;
+    padding: 18px;
+    border-radius: 14px;
+    background: rgba(70, 220, 130, 0.12);
+    border: 1px solid rgba(70, 220, 130, 0.25);
+    color: #80ffb2;
+}
+
+.battle-modal-reward p {
+    margin-bottom: 0;
+}
+
+.battle-modal-tip {
+    margin: 20px 0;
+    color: #bcb4d0 !important;
+}
+
+.battle-modal-close {
+    margin-top: 20px;
+    padding: 13px 30px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.battle-modal-close:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+/* Loading animation */
+
+.battle-loading-modal h2 {
+    color: #c7a8ff;
+}
+
+.battle-spinner {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 25px;
+    border: 6px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #a78bfa;
+    border-right-color: #ec4899;
+    border-radius: 50%;
+    animation: battleSpin 0.9s linear infinite;
+}
+
+.battle-loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 25px;
+}
+
+.battle-loading-dots span {
+    width: 10px;
+    height: 10px;
+    background: #a78bfa;
+    border-radius: 50%;
+    animation: battleDot 1.2s infinite ease-in-out;
+}
+
+.battle-loading-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.battle-loading-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+/* Animations */
+
+@keyframes battleSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes battleDot {
+    0%, 80%, 100% {
+        transform: scale(0.5);
+        opacity: 0.4;
+    }
+
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes battleFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes battlePopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.85) translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes battleIconPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .battle-modal-content {
+        padding: 25px 20px;
+    }
+
+    .battle-modal-content h2 {
+        font-size: 2rem;
+    }
+
+    .battle-modal-stats {
+        gap: 8px;
+    }
+
+    .battle-modal-stat {
+        padding: 14px 8px;
+    }
+}

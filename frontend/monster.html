@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monster Collection | Myth.exe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+   <!-- Sidebar -->
+<aside class="sidebar">
+    <h1 class="logo">MYTH<span>.exe</span></h1>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="monster.html" class="active">Monster Collection</a>
+        <a href="team.html">My Team</a>
+        <a href="encounters.html">Encounters</a>
+        <a href="history.html">History</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="player-badge sidebar-player-badge">
+            <div class="avatar">S</div>
+            <span id="player-badge-username">Player</span>
+        </div>
+
+        <button id="logout-button" class="logout-button sidebar-logout-button">
+            Logout
+        </button>
+    </div>
+</aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div>
+                <h2>Monster Collection</h2>
+                <p>Discover and collect powerful monsters</p>
+            </div>
+            
+        </header>
+
+        <!-- Search and Filter -->
+        <section class="collection-controls">
+        <input
+        type="text"
+        id="monster-search"
+        placeholder="Search monsters..."
+            >
+        </section>
+
+        <!-- Monster Grid -->
+        <section class="monster-grid" id="monster-grid">
+
+            <!-- Monster cards will be loaded dynamically here -->
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Scripts -->
+<script src="js/auth-guard.js"></script>
+<script src="js/app.js"></script>
+<script src="js/monsters.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Team | Myth.exe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+      <!-- Sidebar -->
+<aside class="sidebar">
+    <h1 class="logo">MYTH<span>.exe</span></h1>
+
+   <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="monster.html">Monster Collection</a>
+    <a href="team.html" class="active">My Team</a>
+    <a href="encounters.html">Encounters</a>
+    <a href="history.html">History</a>
+</nav>
+
+    <div class="sidebar-bottom">
+        <div class="player-badge sidebar-player-badge">
+            <div class="avatar">S</div>
+            <span id="player-badge-username">Player</span>
+        </div>
+
+        <button id="logout-button" class="logout-button sidebar-logout-button">
+            Logout
+        </button>
+    </div>
+</aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div>
+                <h2>My Team</h2>
+                <p>Manage your strongest monsters</p>
+            </div>
+        </header>
+
+        <!-- Team Slots -->
+        <section class="team-slots-section">
+            <div class="section-header">
+                <h2>Active Team</h2>
+                <span id="team-count">0 / 3</span>
+            </div>
+
+            <div class="team-slots" id="team-slots">
+                <!-- Team slots will be generated dynamically -->
+            </div>
+        </section>
+
+        <!-- Available Monsters -->
+        <section class="available-monsters-section">
+            <div class="section-header">
+                <h2>Available Monsters</h2>
+            </div>
+
+            <div class="monster-grid" id="available-monsters">
+                <!-- Monsters will be loaded dynamically -->
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Scripts -->
+<script src="js/auth-guard.js"></script>
+<script src="js/app.js"></script>
+<script src="js/team.js"></script>
+
+</body>
+</html>

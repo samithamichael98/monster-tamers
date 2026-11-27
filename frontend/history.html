@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battle History | MYTH.exe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="history-page">
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h1 class="logo">MYTH<span>.exe</span></h1>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="monster.html">Monster Collection</a>
+            <a href="team.html">My Team</a>
+            <a href="encounters.html">Encounters</a>
+            <a href="history.html" class="active">History</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="player-badge sidebar-player-badge">
+                <div class="avatar" id="sidebar-avatar">S</div>
+                <span id="player-badge-username">Player</span>
+            </div>
+
+            <button id="logout-button" class="logout-button sidebar-logout-button">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Battle History</h2>
+                <p>Review your battles, victories and defeats.</p>
+            </div>
+        </header>
+
+        <!-- BATTLE STATISTICS -->
+        <section class="history-stats-grid">
+
+            <div class="stat-card">
+                <p>Total Battles</p>
+                <h2 id="total-battles">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Victories</p>
+                <h2 id="total-victories">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Defeats</p>
+                <h2 id="total-defeats">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Win Rate</p>
+                <h2 id="win-rate">0%</h2>
+            </div>
+
+        </section>
+
+        <!-- HISTORY -->
+        <section class="content-section history-section">
+
+            <div class="section-header">
+                <div>
+                    <h3>Your Battles</h3>
+                    <p>Every encounter you've fought.</p>
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="history-filters">
+                <button class="history-filter active" data-filter="ALL">
+                    All Battles
+                </button>
+
+                <button class="history-filter" data-filter="SUCCESS">
+                    Victories
+                </button>
+
+                <button class="history-filter" data-filter="FAILURE">
+                    Defeats
+                </button>
+            </div>
+
+            <!-- BATTLE RECORDS -->
+            <div id="history-list" class="history-list">
+                <!-- History records loaded by JavaScript -->
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="js/auth-guard.js"></script>
+<script src="js/history.js"></script>
+
+</body>
+</html>

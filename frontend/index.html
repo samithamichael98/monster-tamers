@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Myth.exe - Monster Tamers</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-guard.js"></script>
+</head>
+<body>
+
+    <div class="app">
+        <aside class="sidebar">
+    <h1 class="logo">MYTH<span>.exe</span></h1>
+
+    <nav>
+        <a href="index.html" class="active">Dashboard</a>
+        <a href="monster.html">Monster Collection</a>
+        <a href="team.html">My Team</a>
+        <a href="encounters.html">Encounters</a>
+        <a href="history.html">History</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="player-badge sidebar-player-badge">
+            <div class="avatar">S</div>
+            <span id="player-badge-username">Player</span>
+        </div>
+
+        <button id="logout-button" class="logout-button sidebar-logout-button">
+            Logout
+        </button>
+    </div>
+</aside>
+
+        <main class="main-content">
+        <header class="topbar">
+    <div>
+        <h2>Dashboard</h2>
+        <p>Welcome back, <span id="player-username">Tamer</span>!</p>
+    </div>
+</header>
+
+            <section class="welcome-card">
+                <div>
+                    <p class="eyebrow">YOUR JOURNEY BEGINS</p>
+                    <h1>Become the ultimate<br>Monster Tamer.</h1>
+                    <p>Collect monsters, build your team and win encounters.</p>
+                    <button onclick="window.location.href='monster.html'">Explore Monsters </button>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <p>Collected Monsters</p>
+                    <h2 id="collected-monsters-count">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Encounters</p>
+                    <h2 id="encounters-count">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Victories</p>
+                    <h2 id="victories-count">0</h2>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <div class="section-header">
+                    <h2>Quick Actions</h2>
+                </div>
+
+                <div class="action-card" onclick="window.location.href='monster.html'">
+                <h3>🐉 Monster Collection</h3>
+                <p>Discover and collect monsters.</p>
+                </div>
+
+                    <div class="action-card" onclick="window.location.href='team.html'">
+                        <h3>⚔️ Build Your Team</h3>
+                        <p>Choose your strongest monsters.</p>
+                    </div>
+
+                    <div class="action-card"  onclick="window.location.href='encounters.html'">
+                        <h3>🎯 Start Encounter</h3>
+                        <p>Challenge monsters and earn rewards.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encounters | MYTH.exe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="encounters-page">
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h1 class="logo">MYTH<span>.exe</span></h1>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="monster.html">Monster Collection</a>
+            <a href="team.html">My Team</a>
+            <a href="encounters.html" class="active">Encounters</a>
+            <a href="history.html">History</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="player-badge sidebar-player-badge">
+                <div class="avatar" id="sidebar-avatar">S</div>
+                <span id="player-badge-username">Player</span>
+            </div>
+
+            <button id="logout-button" class="logout-button sidebar-logout-button">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Encounters</h2>
+                <p>Battle wild monsters and expand your collection.</p>
+            </div>
+        </header>
+
+
+        <!-- BATTLE TEAM -->
+        <section class="content-section encounter-team-section">
+
+            <div class="section-header">
+                <div>
+                    <h3>Your Battle Team</h3>
+                    <p>Your active team from My Team will fight in battles.</p>
+                </div>
+
+                <a href="team.html" class="secondary-button">
+                    Manage Team
+                </a>
+            </div>
+
+            <div id="battle-team" class="battle-team-grid">
+                <!-- Active team monsters will be loaded here -->
+            </div>
+
+            <div id="team-validation-message" class="encounter-message">
+                <!-- Team validation message -->
+            </div>
+
+        </section>
+
+
+        <!-- WILD MONSTERS -->
+        <section class="content-section wild-monsters-section">
+
+            <div class="section-header">
+                <div>
+                    <h3>Wild Monsters</h3>
+                    <p>Choose a monster to challenge.</p>
+                </div>
+            </div>
+
+            <div id="wild-monsters-grid" class="wild-monsters-grid">
+                <!-- Wild monster cards will be loaded here -->
+            </div>
+
+        </section>
+
+
+        <!-- BATTLE RESULT -->
+        <section id="battle-result-section" class="content-section battle-result-section hidden">
+
+            <div id="battle-result-content">
+                <!-- Battle result will appear here -->
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="js/auth-guard.js"></script>
+<script src="js/encounters.js"></script>
+
+</body>
+</html>
