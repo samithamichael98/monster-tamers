@@ -6,7 +6,7 @@ on:
     branches:
       - main
       - feature/microservices-upgrade
-      - feature/frontend-upgrade
+      - feature/dockerize-frontend
   pull_request:
     branches:
       - main
