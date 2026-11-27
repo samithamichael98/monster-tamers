@@ -68,6 +68,8 @@ services:
       dockerfile: services/monster_service/Dockerfile
     container_name: monster-tamers-monster-service
     restart: unless-stopped
+    volumes:
+      - ./static:/app/staticdocker
     environment:
       MONSTER_DB_PASSWORD: ${MONSTER_DB_PASSWORD}
       MONSTER_DB_HOST: monster-db
@@ -155,6 +157,35 @@ services:
       team-service:
         condition: service_started
       monster-service:
+        condition: service_started
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: monster-tamers-api-gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      user-service:
+        condition: service_started
+      monster-service:
+        condition: service_started
+      team-service:
+        condition: service_started
+      encounter-service:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: monster-tamers-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      gateway:
         condition: service_started
 
 volumes:

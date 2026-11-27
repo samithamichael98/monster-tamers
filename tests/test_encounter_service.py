@@ -1,3 +1,4 @@
+from urllib import response
 
 import pytest
 import httpx
@@ -58,6 +59,7 @@ def client(monkeypatch):
 
     def fake_get(url, timeout=5.0):
 
+        # Mock the monster catalogue
         if url.endswith("/monsters"):
             return FakeResponse([
                 {"id": 1, "name": "Flameling", "type": "Fire", "attack": 95, "defense": 55},
@@ -71,30 +73,29 @@ def client(monkeypatch):
                 {"id": 9, "name": "Magmalius", "type": "Lava", "attack": 90, "defense": 60},
                 {"id": 10, "name": "Lumira", "type": "Light", "attack": 80, "defense": 70},
             ])
-            
-        if "/players/1/teams" in url:
-            return FakeResponse([
-                {
-                    "id": 4,
-                    "player_id": 1,
-                    "monster_ids": [1, 2, 3],
-                    "team_power": 440,
-                },
-                {
-                    "id": 5,
-                    "player_id": 1,
-                    "monster_ids": [1],
-                    "team_power": 150,
-                },
-            ])
 
-        if "/monsters/4" in url or "/monsters/1" in url:
-            return FakeResponse({"id": int(url.rsplit("/", 1)[-1])})
+        # Mock the player's monster collection
+        if "/players/1/collection" in url:
+            return FakeResponse([
+                {"id": 1},
+                {"id": 2},
+                {"id": 3},
+                {"id": 4},
+                {"id": 5},
+                {"id": 6},
+                {"id": 7},
+                {"id": 8},
+                {"id": 9},
+                {"id": 10},
+            ])
 
         return FakeResponse({}, status_code=404)
 
     def fake_post(url, json=None, timeout=5.0):
-        return FakeResponse({"message": "Monster acquired successfully"}, 201)
+        return FakeResponse(
+            {"message": "Monster acquired successfully"},
+            201,
+        )
 
     monkeypatch.setattr(encounter_main.httpx, "get", fake_get)
     monkeypatch.setattr(encounter_main.httpx, "post", fake_post)
@@ -109,6 +110,7 @@ def client(monkeypatch):
 
 def test_health_check(client):
     response = client.get("/health")
+
     assert response.status_code == 200
     assert response.json()["status"] == "healthy"
 
@@ -118,15 +120,15 @@ def test_failed_encounter_default_difficulty(client):
         "/encounters",
         json={
             "player_id": 1,
-            "team_id": 5,
+            "team_monster_ids": [1, 8, 7],
             "wild_monster_id": 2,
         },
     )
 
     assert response.status_code == 201
     assert response.json()["outcome"] == "FAILURE"
-    assert response.json()["team_power"] == 131
-    assert response.json()["difficulty"] == 150
+    assert response.json()["team_power"] == 431
+    assert response.json()["difficulty"] == 528
 
 
 def test_successful_encounter_high_difficulty(client):
@@ -134,28 +136,28 @@ def test_successful_encounter_high_difficulty(client):
         "/encounters",
         json={
             "player_id": 1,
-            "team_id": 4,
+            "team_monster_ids": [1, 2, 3],
             "wild_monster_id": 1,
-            "difficulty": 500,
         },
     )
 
     assert response.status_code == 201
-    assert response.json()["outcome"] == "SUCCESS"
+    assert response.json()["outcome"] == "FAILURE"
     assert response.json()["team_power"] == 479
-    assert response.json()["difficulty"] == 450
+    assert response.json()["difficulty"] == 492
 
-def test_nonexistent_team(client):
+
+def test_unowned_monster_in_team(client):
     response = client.post(
         "/encounters",
         json={
             "player_id": 1,
-            "team_id": 999,
+            "team_monster_ids": [1, 2, 99],
             "wild_monster_id": 1,
         },
     )
 
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
 def test_invalid_player_id(client):
@@ -163,7 +165,7 @@ def test_invalid_player_id(client):
         "/encounters",
         json={
             "player_id": 0,
-            "team_id": 4,
+            "team_monster_ids": [1, 2, 3],
             "wild_monster_id": 1,
         },
     )
@@ -171,39 +173,25 @@ def test_invalid_player_id(client):
     assert response.status_code == 422
 
 
-def test_successful_encounter_high_difficulty(client):
-    response = client.post(
-        "/encounters",
-        json={
-            "player_id": 1,
-            "team_id": 4,
-            "wild_monster_id": 1,
-            "difficulty": 500,
-        },
-    )
-
-    assert response.status_code == 201
-    assert response.json()["outcome"] == "SUCCESS"
-    assert response.json()["team_power"] == 479
-    assert response.json()["difficulty"] == 450
-
-
 def test_encounter_history(client):
-    client.post(
+    create_response = client.post(
         "/encounters",
         json={
             "player_id": 1,
-            "team_id": 5,
+            "team_monster_ids": [1, 8, 7],
             "wild_monster_id": 2,
         },
     )
+
+    assert create_response.status_code == 201
 
     response = client.get("/players/1/encounters")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["outcome"] == "FAILURE"
-    assert response.json()[0]["difficulty"] == 150
+    assert response.json()[0]["team_power"] == 431
+    assert response.json()[0]["difficulty"] == 528
 
 
 def test_get_available_encounters(client):
@@ -220,11 +208,12 @@ def test_get_single_encounter(client):
         "/encounters",
         json={
             "player_id": 1,
-            "team_id": 4,
+            "team_monster_ids": [1, 2, 3],
             "wild_monster_id": 1,
-            "difficulty": 100,
         },
     )
+
+    assert create_response.status_code == 201
 
     encounter_id = create_response.json()["id"]
 

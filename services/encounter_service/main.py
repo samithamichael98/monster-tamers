@@ -130,6 +130,83 @@ def calculate_team_power(team_monsters, wild_monster):
 
     return final_team_power
 
+def calculate_wild_monster_power(wild_monster, team_monsters):
+    # Calculate wild monster power using elemental matchups and special abilities against the player's team.
+
+    wild_type = wild_monster["type"]
+
+    attack = wild_monster["attack"]
+    defense = wild_monster["defense"]
+
+    attack_bonus = 0
+    defense_bonus = 0
+
+    team_bonus_percent = 0
+
+    # Check elemental matchups against the player's team.
+    for player_monster in team_monsters:
+        player_type = player_monster["type"]
+
+        matchup = ELEMENT_MATCHUPS.get(wild_type, {})
+
+        if matchup.get("strong") == player_type:
+            attack_bonus += 20
+
+        elif matchup.get("weak") == player_type:
+            attack_bonus -= 20
+
+    # Wild monster special abilities.
+    # Wild monster special abilities.
+    if wild_type == "Fire":
+        if any(monster["type"] == "Earth" for monster in team_monsters):
+            attack_bonus += 15
+
+    elif wild_type == "Water":
+        defense_bonus += 15
+
+    elif wild_type == "Earth":
+        defense_bonus += 15
+
+    elif wild_type == "Nature":
+        team_bonus_percent += 10
+
+    elif wild_type == "Electric":
+        if any(monster["type"] == "Water" for monster in team_monsters):
+            attack_bonus += 15
+
+    elif wild_type == "Ice":
+        if any(monster["type"] == "Fire" for monster in team_monsters):
+            defense_bonus += 15
+
+    elif wild_type == "Wind":
+        if any(monster["type"] == "Lava" for monster in team_monsters):
+            attack_bonus += 10
+
+    elif wild_type == "Lava":
+        if any(monster["type"] == "Nature" for monster in team_monsters):
+            attack_bonus += 15
+
+    elif wild_type == "Light":
+        team_bonus_percent += 10
+
+    # Apply stat modifiers.
+    adjusted_attack = round_stat(
+        attack * (1 + attack_bonus / 100)
+    )
+
+    adjusted_defense = round_stat(
+        defense * (1 + defense_bonus / 100)
+    )
+
+    total_power = adjusted_attack + adjusted_defense
+
+    # Apply team-wide special bonus.
+    final_wild_power = round_stat(
+        total_power * (1 + team_bonus_percent / 100)
+    )
+
+    return final_wild_power
+
 
 @app.get("/health")
 def health_check():
@@ -149,28 +226,34 @@ def create_encounter(
     db: Session = Depends(get_db),
 ):
     try:
-        # Retrieve the player's teams.
-        team_response = httpx.get(
-            f"{TEAM_SERVICE_URL}/players/{request.player_id}/teams",
+        # Validate that the selected team contains 3 unique monsters.
+        if len(set(request.team_monster_ids)) != 3:
+            raise HTTPException(
+                status_code=400,
+                detail="Team must contain exactly 3 different monsters",
+            )
+
+        # Retrieve the player's owned monster collection.
+        collection_response = httpx.get(
+            f"{MONSTER_SERVICE_URL}/players/{request.player_id}/collection",
             timeout=5.0,
         )
-        team_response.raise_for_status()
+        collection_response.raise_for_status()
 
-        teams = team_response.json()
+        collection = collection_response.json()
 
-        selected_team = next(
-            (
-                team for team in teams
-                if team["id"] == request.team_id
-            ),
-            None,
-        )
+        owned_monster_ids = {
+            monster["id"]
+            for monster in collection
+        }
 
-        if selected_team is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Team not found for this player",
-            )
+        # Verify that the player owns all selected monsters.
+        for monster_id in request.team_monster_ids:
+            if monster_id not in owned_monster_ids:
+                raise HTTPException(
+                    status_code=403,
+                    detail=f"Player does not own monster {monster_id}",
+                )
 
         # Retrieve the monster catalogue.
         monster_response = httpx.get(
@@ -197,10 +280,10 @@ def create_encounter(
                 detail="Wild monster not found",
             )
 
-        # Retrieve the individual monsters in the selected team.
+        # Load the selected team's monsters using their real catalogue stats.
         team_monsters = []
 
-        for monster_id in selected_team["monster_ids"]:
+        for monster_id in request.team_monster_ids:
             monster = monster_catalogue.get(monster_id)
 
             if monster is None:
@@ -211,17 +294,9 @@ def create_encounter(
 
             team_monsters.append(monster)
 
-        if not team_monsters:
-            raise HTTPException(
-                status_code=400,
-                detail="Team must contain at least one monster",
-            )
-
-        # Calculate difficulty from the wild monster's base stats.
-        difficulty = (
-            wild_monster["attack"] +
-            wild_monster["defense"]
-        )*len(team_monsters);  # Adjust difficulty based on team size.
+        # Calculate difficulty based on the wild monster's stats
+        # and the size of the selected team.
+        difficulty = calculate_wild_monster_power(wild_monster,team_monsters) * len(team_monsters)
 
         # Calculate the actual adjusted team power.
         team_power = calculate_team_power(
@@ -243,6 +318,7 @@ def create_encounter(
             difficulty=difficulty,
             wild_monster_id=request.wild_monster_id,
             outcome=outcome,
+            eam_monster_ids=request.team_monster_ids,
         )
 
         db.add(encounter)
