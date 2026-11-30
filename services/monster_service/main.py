@@ -46,8 +46,8 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 if os.getenv("TESTING") != "1":
     Base.metadata.create_all(bind=engine)
 
-with Session(engine) as db:
-    seed_monsters(db)
+    with Session(engine) as db:
+        seed_monsters(db)
 
 
 @app.get("/health")
