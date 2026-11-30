@@ -369,11 +369,10 @@ async function startBattle(wildMonsterId) {
         return;
     }
 
-    const playerId = localStorage.getItem("user_id");
+    const token = localStorage.getItem("access_token");
 
-    if (!playerId) {
-        alert("Player ID not found. Please log in again.");
-
+    if (!token) {
+        alert("Access token not found. Please log in again.");
         return;
     }
 
@@ -389,20 +388,22 @@ async function startBattle(wildMonsterId) {
     showBattleLoading();
 
     try {
-        const response = await fetch(
-            `${ENCOUNTER_API}/api/encounters`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    player_id: Number(playerId),
-                    team_monster_ids: activeTeam.map(Number),
-                    wild_monster_id: Number(wildMonsterId)
-                })
-            }
-        );
+     
+            const response = await fetch(
+    `${ENCOUNTER_API}/api/encounters`,
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            team_monster_ids: activeTeam.map(Number),
+            wild_monster_id: Number(wildMonsterId)
+        })
+    }
+);
+
 
         const result = await response.json();
 

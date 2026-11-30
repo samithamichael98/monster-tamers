@@ -142,8 +142,18 @@ async function loadBattleHistory() {
     }
 
     try {
+       const token = localStorage.getItem("access_token");
+
+        if (!token) {
+            throw new Error("Access token not found. Please log in again.");
+        }
+
         const [historyResponse, monstersResponse] = await Promise.all([
-            fetch(`${HISTORY_API}/api/players/${playerId}/encounters`),
+            fetch(`${HISTORY_API}/api/players/${playerId}/encounters`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }),
             fetch(`${HISTORY_API}/api/encounters/available`)
         ]);
 

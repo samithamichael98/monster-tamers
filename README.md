@@ -1,8 +1,10 @@
 # Myth.exe
 
-Myth.exe is a monster-collection and encounter game built using a microservices architecture. The application consists of four independently deployed backend microservices, an API Gateway, a graphical frontend, and separate PostgreSQL databases for each service.
+Myth.exe is a monster-collection and encounter game built using a microservices architecture. Players can register, collect monsters, create teams, participate in encounters, obtain monster rewards, and track their progress.
 
-The application is orchestrated using Docker Compose, allowing the services and their databases to be run together in a containerized environment.
+The application consists of four independently deployed backend microservices, an API Gateway, a graphical frontend, and separate PostgreSQL databases for each service.
+
+Docker Compose orchestrates the application and its services.
 
 ---
 
@@ -21,15 +23,17 @@ The application is orchestrated using Docker Compose, allowing the services and 
 
 ## 2. Architecture
 
-The application consists of four independently deployed microservices and an API Gateway:
+The application consists of four independently deployed microservices and an API Gateway.
 
-- **User Service:** User registration, login, authentication and profiles.
-- **Monster Service:** Monster catalogue and player collections.
-- **Team Service:** Player teams and team validation.
-- **Encounter Service:** Encounter resolution, battle results and encounter history.
-- **API Gateway:** Central entry point that routes client requests to the appropriate microservice.
+### Microservices
 
-Each service owns a separate PostgreSQL database. Services communicate with one another through HTTP requests over the Docker network. Client requests to backend services are routed through the API Gateway.
+- **User Service:** User registration, login, authentication, profiles and player progress.
+- **Monster Service:** Monster catalogue, starter monsters and player collections.
+- **Team Service:** Team creation, validation, replacement, removal and team power calculation.
+- **Encounter Service:** Encounter resolution, battle results, encounter history and monster reward processing.
+- **API Gateway:** Central entry point for client requests and routing to backend services.
+
+Each microservice owns its own PostgreSQL database. Services communicate through HTTP requests over the Docker network. Client requests are normally routed through the API Gateway.
 
 ### Architecture Diagram
 
@@ -37,12 +41,12 @@ Each service owns a separate PostgreSQL database. Services communicate with one 
 
 ### Service Overview
 
-| Service | Port | Responsibility |
+| Component | Port | Responsibility |
 |---|---:|---|
-| Frontend | 3000 | Game interface |
+| Frontend | 3000 | Graphical game interface |
 | API Gateway | 8000 | Central entry point and request routing |
 | User Service | 8001 | User accounts, authentication and profiles |
-| Monster Service | 8002 | Monster catalogue and collections |
+| Monster Service | 8002 | Monster catalogue and player collections |
 | Team Service | 8003 | Player teams |
 | Encounter Service | 8004 | Encounters, battle results and history |
 
@@ -50,10 +54,12 @@ Each service owns a separate PostgreSQL database. Services communicate with one 
 
 | Database | Host port | Database name | Database user |
 |---|---:|---|---|
-| User database | 5433 | `user_db` | `user_service` |
-| Monster database | 5434 | `monster_db` | `monster_service` |
-| Team database | 5435 | `team_db` | `team_service` |
-| Encounter database | 5436 | `encounter_db` | `encounter_service` |
+| User Database | 5433 | `user_db` | `user_service` |
+| Monster Database | 5434 | `monster_db` | `monster_service` |
+| Team Database | 5435 | `team_db` | `team_service` |
+| Encounter Database | 5436 | `encounter_db` | `encounter_service` |
+
+Each service accesses and manages its own database.
 
 ---
 
@@ -61,16 +67,15 @@ Each service owns a separate PostgreSQL database. Services communicate with one 
 
 The OpenAPI JSON specifications are available in the `docs/` directory:
 
+- [API Gateway OpenAPI](docs/api-gateway-openapi.json)
 - [User Service OpenAPI](docs/user-service-openapi.json)
 - [Monster Service OpenAPI](docs/monster-service-openapi.json)
 - [Team Service OpenAPI](docs/team-service-openapi.json)
 - [Encounter Service OpenAPI](docs/encounter-service-openapi.json)
 
-The API Gateway provides a centralized entry point for accessing the backend microservices.
-
 ### Interactive Swagger Documentation
 
-FastAPI provides interactive Swagger UI for the API Gateway and individual services:
+FastAPI provides interactive Swagger UI for the API Gateway and individual services.
 
 | Component | Swagger UI |
 |---|---|
@@ -86,8 +91,6 @@ Clients should normally access backend functionality through the API Gateway on 
 
 ## 4. Implementation Status
 
-The following table summarizes the current implementation status.
-
 | Functionality | Status |
 |---|---|
 | User registration | Implemented |
@@ -95,7 +98,10 @@ The following table summarizes the current implementation status.
 | User profile retrieval | Implemented |
 | Profile image upload and persistence | Implemented |
 | Monster catalogue | Implemented |
+| Automatic monster catalogue initialization | Implemented |
 | Player monster collection | Implemented |
+| Starter monster assignment | Implemented |
+| Starter collection retry | Implemented |
 | Monster acquisition through encounters | Implemented |
 | Team creation and management | Implemented |
 | Team validation and monster limits | Implemented |
@@ -106,19 +112,18 @@ The following table summarizes the current implementation status.
 | Encounter result details | Implemented |
 | Encounter history | Implemented |
 | Player progress and statistics | Implemented |
+| Monster reward delivery | Implemented |
+| Pending reward retry mechanism | Implemented |
+| Automatic pending reward recovery on login | Implemented |
 | Battle result interface | Implemented |
 | Graphical frontend | Implemented |
 | API Gateway | Implemented |
 | Docker Compose orchestration | Implemented |
-| HTTPS configuration | Not implemented |
+| HTTPS configuration | Implemented |
 
-The application provides the main functionality for user management, monster collections, team management and encounter processing.
+The application provides the main functionality for user management, monster collections, team management, encounter processing and player progress.
 
-Players can register and authenticate, collect monsters, create teams, participate in encounters, view battle results and review their encounter history.
-
-The API Gateway provides a centralized entry point for client requests and routes them to the appropriate backend microservice.
-
-The application is actively under development, and additional improvements and features may be introduced.
+Players can register and authenticate, collect monsters, create teams, participate in encounters, view battle results, receive monster rewards and review their encounter history.
 
 ---
 
@@ -128,7 +133,7 @@ Install the following before running the project:
 
 - Docker Desktop or Docker Engine with Docker Compose
 - Git
-- Python 3.13 or newer for local development and testing
+- Python 3.14 or newer for local development and testing
 
 ---
 
@@ -143,7 +148,9 @@ cd monster-tamers
 
 ### 6.2 Configure Environment Variables
 
-Create a `.env` file in the project root. Configure the required variables using your local credentials.
+Create a `.env` file in the project root and configure the required environment variables using your local credentials.
+
+Example:
 
 ```dotenv
 POSTGRES_PASSWORD=your_postgres_password
@@ -154,9 +161,12 @@ TEAM_DB_PASSWORD=your_team_db_password
 ENCOUNTER_DB_PASSWORD=your_encounter_db_password
 
 JWT_SECRET_KEY=your_long_random_jwt_secret
+INTERNAL_SERVICE_TOKEN=your_internal_service_token
 ```
 
-Do not commit real database passwords or JWT secrets to GitHub.
+Use secure values for passwords, JWT secrets and internal service tokens.
+
+**Do not commit real database passwords, JWT secrets or internal service tokens to GitHub.**
 
 ### 6.3 Build and Start the Services
 
@@ -166,11 +176,15 @@ Build and start the application using Docker Compose:
 docker compose up --build -d
 ```
 
-Check the container status:
+### 6.4 Check Container Status
 
 ```bash
 docker compose ps
 ```
+
+All required containers should be running.
+
+### 6.5 View Service Logs
 
 View all service logs:
 
@@ -184,13 +198,26 @@ View logs for an individual service:
 docker compose logs -f user-service
 ```
 
-To rebuild a specific service:
+Other services can be inspected similarly:
+
+```bash
+docker compose logs -f monster-service
+docker compose logs -f team-service
+docker compose logs -f encounter-service
+docker compose logs -f gateway
+```
+
+### 6.6 Rebuild a Specific Service
+
+To rebuild and restart a specific service:
 
 ```bash
 docker compose up -d --build user-service
 ```
 
-### 6.4 Access the Application
+Replace `user-service` with the service name when necessary.
+
+### 6.7 Access the Application
 
 | Component | URL |
 |---|---|
@@ -202,9 +229,7 @@ docker compose up -d --build user-service
 | Team Service Swagger | http://localhost:8003/docs |
 | Encounter Service Swagger | http://localhost:8004/docs |
 
-*The frontend URL is available when the frontend container is included in Docker Compose and its port is mapped to `3000`.*
-
-### 6.5 Check Service Health
+### 6.8 Check Service Health
 
 ```bash
 curl http://127.0.0.1:8001/health
@@ -219,133 +244,412 @@ Each service should return a healthy response.
 
 ## 7. API Endpoints
 
-The API Gateway acts as the centralized entry point for client requests. It forwards requests to the appropriate microservice.
+The API Gateway acts as the centralized entry point for client requests and forwards them to the appropriate microservice.
 
-The backend services also expose their own endpoints on their individual ports for development, testing and debugging.
+The backend services also expose their individual endpoints for development, testing and debugging.
 
 For normal application usage, clients should communicate with the API Gateway on port `8000`.
 
-For request parameters and response schemas, refer to the individual OpenAPI specifications and Swagger documentation.
+### 7.1 User Service
 
-### User Service — Port 8001
-
-| Method | Endpoint | Description |
+| Method | Gateway Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Check service health |
-| `POST` | `/register` | Register a user |
-| `POST` | `/login` | Authenticate a user |
-| `GET` | `/me` | Retrieve the authenticated user's profile |
+| `POST` | `/api/users/register` | Register a new player |
+| `POST` | `/api/users/login` | Authenticate a player |
+| `GET` | `/api/users/me` | Retrieve the authenticated player's profile |
+| `GET` | `/api/users/me/progress` | Retrieve player progress |
+| `POST` | `/api/users/me/starter-collection` | Retry starter collection assignment |
+| `POST` | `/api/users/me/profile-image` | Upload a profile image |
+| `GET` | `/api/users/me/profile-image` | Retrieve the profile image |
+| `DELETE` | `/api/users/me/profile-image` | Delete the profile image |
 
-### Monster Service — Port 8002
+### 7.2 Monster Service
 
-| Method | Endpoint | Description |
+| Method | Gateway Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Check service health |
-| `GET` | `/monsters` | List all monsters |
-| `GET` | `/monsters/{monster_id}` | Retrieve monster details |
-| `GET` | `/players/{player_id}/collection` | Retrieve player collection |
-| `POST` | `/players/{player_id}/collection` | Add a monster to a collection |
+| `GET` | `/api/monsters` | List the monster catalogue |
+| `GET` | `/api/monsters/{monster_id}` | Retrieve monster details |
+| `GET` | `/api/monsters/players/{player_id}/collection` | Retrieve a player's collection |
+| `POST` | `/api/monsters/players/{player_id}/collection` | Add a monster to a collection |
 
-### Team Service — Port 8003
+### 7.3 Team Service
 
-| Method | Endpoint | Description |
+| Method | Gateway Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Check service health |
-| `POST` | `/players/{player_id}/teams` | Create a team |
-| `GET` | `/players/{player_id}/teams` | List player teams |
+| `POST` | `/api/teams/players/{player_id}/teams` | Create a team |
+| `GET` | `/api/teams/players/{player_id}/teams` | List player teams |
+| `PUT` | `/api/teams/players/{player_id}/teams/{team_id}/replace` | Replace a monster in a team |
+| `DELETE` | `/api/teams/players/{player_id}/teams/{team_id}/monsters/{monster_id}` | Remove a monster from a team |
 
-### Encounter Service — Port 8004
+### 7.4 Encounter Service
 
-| Method | Endpoint | Description |
+| Method | Gateway Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Check service health |
-| `GET` | `/encounters/available` | List available encounters |
-| `POST` | `/encounters` | Resolve an encounter |
-| `GET` | `/players/{player_id}/encounters` | Retrieve encounter history |
-
-For request parameters and response schemas, refer to the individual OpenAPI specifications.
+| `GET` | `/api/encounters/available` | List available encounters |
+| `POST` | `/api/encounters` | Resolve an encounter |
+| `GET` | `/api/players/{player_id}/encounters` | Retrieve encounter history |
+| `GET` | `/api/encounters/{encounter_id}` | Retrieve encounter details |
+| `POST` | `/api/encounters/{encounter_id}/retry-reward` | Retry pending reward delivery |
 
 ---
 
-## 8. Example API Request
+## 8. Complete Game Loop Through the API Gateway
 
-The following example creates an encounter through the API Gateway using a player, three team monster IDs and a wild monster.
+The following example demonstrates the main game workflow through the API Gateway, from user registration and authentication to team creation, encounter resolution and encounter history.
+
+All client requests use the API Gateway at `http://localhost:8000`.
+
+### 8.1 Register a Player
+
+Register a new player:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/encounters \
+curl -X POST http://localhost:8000/api/users/register \
   -H "Content-Type: application/json" \
   -d '{
-    "player_id": 1,
+    "username": "player1",
+    "email": "player1@example.com",
+    "password": "password123"
+  }'
+```
+
+Upon successful registration, the User Service creates the account and assigns starter monsters to the player's collection.
+
+Registration requirements:
+
+- Username: 3–100 characters
+- Email: valid email format
+- Password: minimum 8 characters
+
+### 8.2 Authenticate the Player
+
+Login using the registered credentials:
+
+```bash
+curl -X POST http://localhost:8000/api/users/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "player1",
+    "password": "password123"
+  }'
+```
+
+The response contains an access token:
+
+```json
+{
+  "access_token": "YOUR_ACCESS_TOKEN",
+  "token_type": "bearer"
+}
+```
+
+Set the access token for subsequent authenticated requests:
+
+```bash
+TOKEN="YOUR_ACCESS_TOKEN"
+```
+
+The player ID can be obtained from the registration response or the authenticated profile endpoint.
+
+### 8.3 Retrieve the Player Profile
+
+Retrieve the authenticated player's profile:
+
+```bash
+curl http://localhost:8000/api/users/me \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### 8.4 Retrieve the Player's Monster Collection
+
+Replace `PLAYER_ID` with the actual player ID:
+
+```bash
+curl http://localhost:8000/api/monsters/players/PLAYER_ID/collection
+```
+
+The collection contains the monsters available to the player when creating a team.
+
+### 8.5 Create a Team
+
+Create a team using monsters owned by the player:
+
+```bash
+curl -X POST http://localhost:8000/api/teams/players/PLAYER_ID/teams \
+  -H "Content-Type: application/json" \
+  -d '{
+    "monster_ids": [1, 2, 3]
+  }'
+```
+
+The Team Service validates monster ownership and calculates team power using the sum of each selected monster's attack and defense values.
+
+The team accepts between one and three unique monster IDs.
+
+Retrieve the player's teams:
+
+```bash
+curl http://localhost:8000/api/teams/players/PLAYER_ID/teams
+```
+
+### 8.6 Retrieve Available Encounters
+
+List the available wild monster encounters:
+
+```bash
+curl http://localhost:8000/api/encounters/available
+```
+
+The response includes the wild monster ID, monster name, type and encounter difficulty.
+
+### 8.7 Start an Encounter
+
+Start an encounter using exactly three team monster IDs and the selected wild monster ID:
+
+```bash
+curl -X POST http://localhost:8000/api/encounters \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
     "team_monster_ids": [1, 2, 3],
     "wild_monster_id": 4
   }'
 ```
 
-The backend calculates encounter difficulty automatically and resolves the outcome using the implemented game rules. Difficulty is not supplied by the client.
+The Encounter Service:
+
+1. Validates the selected team.
+2. Checks monster ownership.
+3. Calculates team power.
+4. Calculates encounter difficulty.
+5. Resolves the encounter.
+6. Stores the encounter result.
+7. Processes monster reward delivery when the player wins.
+
+The player identity is obtained from the authentication token rather than supplied in the request body.
+
+### 8.8 Encounter Rewards
+
+When a player wins an encounter, the wild monster may be added to the player's collection.
+
+Reward processing uses a reward status associated with the encounter:
+
+| Reward status | Description |
+|---|---|
+| `PENDING` | Reward delivery is pending or requires retry |
+| `DELIVERED` | Reward has been successfully delivered |
+| `NOT_APPLICABLE` | No reward is applicable to the encounter |
+| `LEGACY` | Existing encounter record from before reward tracking was introduced |
+
+If reward delivery temporarily fails, the encounter remains saved and the reward can be retried.
+
+The retry endpoint is:
+
+```bash
+curl -X POST http://localhost:8000/api/encounters/ENCOUNTER_ID/retry-reward \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The application also automatically checks for pending rewards when the player logs in and retries pending reward deliveries.
+
+### 8.9 Retrieve Encounter History
+
+Retrieve the authenticated player's encounter history:
+
+```bash
+curl http://localhost:8000/api/players/PLAYER_ID/encounters \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The response contains the player's previous encounters, including:
+
+- Encounter ID
+- Player ID
+- Team power
+- Difficulty
+- Wild monster ID
+- Outcome
+- Reward status
+- Encounter timestamp
+- Team monster IDs
+
+### 8.10 Retrieve a Specific Encounter
+
+Retrieve a specific encounter:
+
+```bash
+curl http://localhost:8000/api/encounters/ENCOUNTER_ID \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+This completes the main game workflow through the API Gateway.
 
 ---
 
-## 9. Running Tests
+## 9. Monster Catalogue Initialization
+
+The Monster Service automatically initializes the monster catalogue when it starts.
+
+Catalogue data is stored in:
+
+```text
+data/monsters.json
+```
+
+The catalogue is populated into the Monster Service database using:
+
+```text
+services/monster_service/seed_monsters.py
+```
+
+The seeding process is repeatable. Existing monsters are checked by ID and name, so running the initialization again does not insert duplicate catalogue entries. Missing monsters are inserted automatically.
+
+### Automatic Initialization
+
+When starting the application with Docker Compose:
+
+```bash
+docker compose up --build -d
+```
+
+the Monster Service runs catalogue initialization during startup.
+
+### Verify Catalogue Initialization
+
+View the Monster Service startup logs:
+
+```bash
+docker compose logs monster-service
+```
+
+Retrieve the monster list through the Monster Service:
+
+```bash
+curl http://localhost:8002/monsters
+```
+
+or through the API Gateway:
+
+```bash
+curl http://localhost:8000/api/monsters
+```
+
+### Starter Monsters
+
+Starter monsters are assigned during player registration.
+
+If starter collection assignment fails, the User Service provides an authenticated retry endpoint:
+
+```bash
+curl -X POST http://localhost:8000/api/users/me/starter-collection \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## 10. Running Tests
 
 The project includes automated tests for the microservices.
 
-From the project root, create and activate a virtual environment:
+### 10.1 Create a Virtual Environment
+
+From the project root:
 
 ```bash
 python3 -m venv .venv
+```
+
+Activate the environment on macOS/Linux:
+
+```bash
 source .venv/bin/activate
 ```
 
-Install dependencies:
+### 10.2 Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Run the complete test suite:
+### 10.3 Run the Complete Test Suite
 
 ```bash
 python -m pytest -v
 ```
 
-The tests use isolated test databases and mock service interactions where appropriate. Required environment variables must be configured for service imports.
+The automated tests use isolated SQLite databases and mock inter-service HTTP calls where appropriate. This allows the test suite to run without starting the complete Docker Compose application.
+
+PostgreSQL is used by the services during normal application runtime.
 
 ---
 
-## 10. Stopping the Application
+## 11. Stopping the Application
 
-Stop containers while preserving database data:
+### Stop Containers While Preserving Database Data
 
 ```bash
 docker compose down
 ```
 
-To stop containers and permanently delete database volumes:
+This stops and removes the containers but preserves persistent database volumes.
+
+### Stop Containers and Delete Database Volumes
 
 ```bash
 docker compose down -v
 ```
 
-Use the second command only when you intentionally want to reset all local database data.
+This removes the database volumes and permanently deletes local database data.
+
+**Use the second command only when you intentionally want to reset all local database data.**
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 ### Containers Are Not Healthy
 
-Check the service status and logs:
+Check service status:
 
 ```bash
 docker compose ps
+```
+
+Check logs:
+
+```bash
 docker compose logs --tail=100 user-db user-service
 ```
 
 Make sure `.env` exists and contains all required variables.
 
+### Monster Catalogue Is Empty
+
+Check the Monster Service logs:
+
+```bash
+docker compose logs monster-service
+```
+
+Verify the catalogue file exists:
+
+```text
+data/monsters.json
+```
+
+Restart the Monster Service:
+
+```bash
+docker compose restart monster-service
+```
+
+The Monster Service initializes the catalogue automatically during startup.
+
 ### Password Authentication Failed
 
-PostgreSQL stores credentials in its persistent volume. If the password in `.env` was changed after a database volume was created, the existing database may still use the old password.
+PostgreSQL stores credentials in persistent volumes.
+
+If the password in `.env` was changed after a database volume was created, the existing database may still use the old password.
 
 Restore the original password or intentionally recreate the local database volumes:
 
@@ -354,11 +658,13 @@ docker compose down -v
 docker compose up --build -d
 ```
 
+This deletes the database data stored in the volumes.
+
 ### Port Already in Use
 
-Stop the process using the port, or change the host-side port mapping in `docker-compose.yml`.
+If a port is already in use, stop the process using that port or change the host-side port mapping in `docker-compose.yml`.
 
-Do not change the container ports used for service-to-service communication.
+Do not change the container ports used for service-to-service communication unless the service configuration is also updated.
 
 ### API Gateway Cannot Reach a Service
 
@@ -376,16 +682,58 @@ docker compose logs -f gateway
 
 Make sure the backend services are running and their service names and ports are correctly configured in the Docker Compose network.
 
+### Encounter Reward Delivery Failed
+
+Encounter records are saved before reward delivery is attempted.
+
+If reward delivery fails, the encounter can remain in a pending reward state.
+
+The player can retry the reward through the retry endpoint, and the application also automatically checks for pending rewards during login.
+
 ---
 
-## 12. Additional Information
+## 13. Security Considerations
+
+The application uses authentication for user-related operations and authenticated encounter operations.
+
+### Authentication
+
+Players authenticate through the User Service and receive an access token.
+
+Authenticated requests use the following HTTP header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+### Encounter Ownership
+
+Encounter creation uses the authenticated player's identity from the access token.
+
+Encounter history and encounter detail access enforce player ownership.
+
+### Internal Reward Delivery
+
+Monster reward delivery is restricted to authorized backend service requests using an internal service token.
+
+The internal service token should be kept secret and should never be exposed to the frontend or committed to the repository.
+
+### Development Considerations
+
+Some development endpoints, including the current Team Service endpoints, use player IDs in their URL paths. These endpoints should be reviewed for authenticated ownership enforcement before production deployment.
+
+---
+
+## 14. Additional Information
 
 - The application uses a microservices architecture.
 - Each microservice owns its own PostgreSQL database.
 - Docker Compose manages the backend services and databases.
 - The API Gateway provides a centralized entry point for backend requests.
 - Service-to-service communication uses HTTP over the Docker network.
-- The graphical frontend provides the player interface for interacting with the game.
+- The graphical frontend provides the player interface.
+- Monster catalogue initialization is performed automatically during Monster Service startup.
+- Encounter rewards are recorded and support retry when delivery fails.
 - The project is under active development, and additional features and improvements may be introduced.
 
-This repository represents the current development state of Myth.exe for the second optional submission. The implementation status is documented to support review and feedback.
+This repository represents the current development state of Myth.exe for the second optional submission. The implementation status and documentation are provided to support review and feedback.

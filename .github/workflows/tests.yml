@@ -21,43 +21,7 @@ jobs:
       TEAM_DB_PASSWORD: ci-team-password
       ENCOUNTER_DB_PASSWORD: ci-encounter-password
       JWT_SECRET_KEY: ci-only-secret-key-for-automated-tests-123456789
-
-    services:
-      user-db:
-        image: postgres:18
-        env:
-          POSTGRES_USER: user_service
-          POSTGRES_PASSWORD: ci-user-password
-          POSTGRES_DB: user_db
-        ports:
-          - 5433:5432
-
-      monster-db:
-        image: postgres:18
-        env:
-          POSTGRES_USER: monster_service
-          POSTGRES_PASSWORD: ci-monster-password
-          POSTGRES_DB: monster_db
-        ports:
-          - 5434:5432
-
-      team-db:
-        image: postgres:18
-        env:
-          POSTGRES_USER: team_service
-          POSTGRES_PASSWORD: ci-team-password
-          POSTGRES_DB: team_db
-        ports:
-          - 5435:5432
-
-      encounter-db:
-        image: postgres:18
-        env:
-          POSTGRES_USER: encounter_service
-          POSTGRES_PASSWORD: ci-encounter-password
-          POSTGRES_DB: encounter_db
-        ports:
-          - 5436:5432
+      TESTING: "1"
 
     steps:
       - name: Checkout repository

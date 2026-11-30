@@ -53,3 +53,10 @@ class EncounterDB(Base):
     nullable=False,
     default=list
 )
+
+
+    reward_status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="NOT_APPLICABLE",
+    )

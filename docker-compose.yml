@@ -75,6 +75,7 @@ services:
       MONSTER_DB_PASSWORD: ${MONSTER_DB_PASSWORD}
       MONSTER_DB_HOST: monster-db
       MONSTER_DB_PORT: "5432"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
@@ -149,6 +150,8 @@ services:
       ENCOUNTER_DB_PASSWORD: ${ENCOUNTER_DB_PASSWORD}
       ENCOUNTER_DB_HOST: encounter-db
       ENCOUNTER_DB_PORT: "5432"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       TEAM_SERVICE_URL: https://team-service:8003
       MONSTER_SERVICE_URL: https://monster-service:8002
       SSL_CERT_FILE: /app/services/encounter_service/certs/services-ca-bundle.crt

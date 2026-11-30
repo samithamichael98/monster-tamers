@@ -15,7 +15,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
-Base.metadata.create_all(bind=engine)
+if os.getenv("TESTING") != "1":
+    Base.metadata.create_all(bind=engine)
 
 MONSTER_SERVICE_URL = os.getenv(
     "MONSTER_SERVICE_URL",

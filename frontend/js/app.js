@@ -31,6 +31,7 @@ async function loadPlayerProfile() {
         localStorage.setItem("user_email", player.email);
 
         await loadCollectedMonsterCount(player.id);
+        await retryPendingRewards(player.id);
         await loadEncounterStatistics(player.id);
 
         console.log("Logged-in player:", player);
@@ -337,8 +338,19 @@ async function loadCollectedMonsterCount(playerId) {
 
 async function loadEncounterStatistics(playerId) {
     try {
+        const token = localStorage.getItem("access_token");
+
+        if (!token) {
+            throw new Error("Access token not found. Please log in again.");
+        }
+
         const response = await fetch(
-            `${API_BASE_URL}/api/players/${playerId}/encounters`
+            `${API_BASE_URL}/api/players/${playerId}/encounters`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
         );
 
         if (!response.ok) {
@@ -403,26 +415,98 @@ if (logoutButton) {
     console.error("Logout button not found!");
 }
 
+// ------------------------------
+// AUTOMATIC PENDING REWARD RECOVERY
+// ------------------------------
+
+async function retryPendingRewards(playerId) {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+        console.warn("No access token. Skipping reward recovery.");
+        return;
+    }
+
+    try {
+        // Fetch the player's encounter history
+        const response = await fetch(
+            `${API_BASE_URL}/api/players/${playerId}/encounters`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not fetch encounters for reward recovery.");
+        }
+
+        const encounters = await response.json();
+
+        // Find successful encounters whose rewards are still pending
+        const pendingRewards = encounters.filter(
+            encounter =>
+                encounter.outcome === "SUCCESS" &&
+                encounter.reward_status === "PENDING"
+        );
+
+        if (pendingRewards.length === 0) {
+            console.log("No pending rewards found.");
+            return;
+        }
+
+        console.log(
+            `Found ${pendingRewards.length} pending reward(s). Retrying...`
+        );
+
+        // Retry each pending reward
+        for (const encounter of pendingRewards) {
+            try {
+                const retryResponse = await fetch(
+                    `${API_BASE_URL}/api/encounters/${encounter.id}/retry-reward`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    }
+                );
+
+                if (!retryResponse.ok) {
+                    console.warn(
+                        `Reward retry failed for encounter ${encounter.id}:`,
+                        retryResponse.status
+                    );
+                    continue;
+                }
+
+                const updatedEncounter = await retryResponse.json();
+
+                console.log(
+                    `Reward recovered for encounter ${updatedEncounter.id}:`,
+                    updatedEncounter.reward_status
+                );
+
+            } catch (retryError) {
+                console.error(
+                    `Error retrying reward for encounter ${encounter.id}:`,
+                    retryError
+                );
+            }
+        }
+
+    } catch (error) {
+        // Reward recovery must not prevent the dashboard from loading
+        console.error("Automatic reward recovery failed:", error);
+    }
+}
 
 // ------------------------------
 // INITIALIZATION
 // ------------------------------
 
-async function initializeDashboard() {
-    await loadPlayerProfile();
-
-    const playerId = localStorage.getItem("user_id");
-
-    if (!playerId) {
-        console.error("Player ID not found. Cannot load dashboard data.");
-        return;
-    }
-
-    loadCollectedMonsterCount(playerId);
-    loadEncounterStatistics(playerId);
-}
-
-initializeDashboard();
+loadPlayerProfile();
 
 // Make remove function available for a Remove Photo button
 window.removeProfileImage = removeProfileImage;

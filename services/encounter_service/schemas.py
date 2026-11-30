@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field
 
 
 class EncounterCreate(BaseModel):
-    player_id: int = Field(gt=0)
     team_monster_ids: list[int] = Field(min_length=3, max_length=3)
     wild_monster_id: int = Field(gt=0)
 
@@ -17,6 +16,7 @@ class EncounterResponse(BaseModel):
     difficulty: int
     wild_monster_id: int
     outcome: str
+    reward_status: str
     created_at: datetime
     team_monster_ids: list[int]
 
