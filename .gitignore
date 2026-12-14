@@ -25,3 +25,7 @@ env/
 # IDE settings
 .vscode/
 .idea/
+
+# TLS certificates and private keys
+*.key
+*.pem
