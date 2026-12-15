@@ -228,3 +228,32 @@ def test_cannot_remove_last_monster_from_team(client):
     )
 
     assert response.status_code == 400
+
+
+def test_player_cannot_modify_another_players_team(client):
+    # Player 1 creates a team
+    create_response = client.post(
+        "/players/1/teams",
+        json={"monster_ids": [1, 2, 3]},
+    )
+
+    assert create_response.status_code == 201
+    team_id = create_response.json()["id"]
+
+    # Player 2 tries to replace a monster in Player 1's team
+    replace_response = client.put(
+        f"/players/2/teams/{team_id}/replace",
+        json={
+            "old_monster_id": 1,
+            "new_monster_id": 3,
+        },
+    )
+
+    assert replace_response.status_code == 404
+
+    # Player 2 tries to remove a monster from Player 1's team
+    remove_response = client.delete(
+        f"/players/2/teams/{team_id}/monsters/1"
+    )
+
+    assert remove_response.status_code == 404

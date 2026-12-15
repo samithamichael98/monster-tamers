@@ -1,5 +1,6 @@
 
 from datetime import datetime, timezone
+from sqlalchemy import JSON, Column
 
 from sqlalchemy import DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -45,4 +46,17 @@ class EncounterDB(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False
+    )
+
+    team_monster_ids: Mapped[list[int]] = mapped_column(
+    JSON,
+    nullable=False,
+    default=list
+)
+
+
+    reward_status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="NOT_APPLICABLE",
     )

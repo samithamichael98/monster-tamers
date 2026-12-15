@@ -1,0 +1,706 @@
+{
+  "info": {
+    "name": "Monster Service - Component Tests",
+    "description": "Direct HTTPS component tests for the Monster Service. Run requests in order. A test player is registered through User Service as setup; monster acquisition uses the configured internal service token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Setup (User Service dependency)",
+      "item": [
+        {
+          "name": "01 Register a unique test player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{userBaseUrl}}/register",
+              "protocol": "",
+              "host": [
+                "{{userBaseUrl}}"
+              ],
+              "path": [
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const unique = \"ase_bruno_\" + Date.now();",
+                  "",
+                  "pm.collectionVariables.set(\"testUsername\", unique);",
+                  "pm.variables.set(\"testEmail\", `${unique}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Registration creates a player and returns an ID\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const data = pm.response.json(); pm.collectionVariables.set(\"playerId\", data.id); pm.expect(data.username).to.eql(pm.collectionVariables.get(\"testUsername\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Login and save JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{userBaseUrl}}/login",
+              "protocol": "",
+              "host": [
+                "{{userBaseUrl}}"
+              ],
+              "path": [
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Login returns a bearer token\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "const data = pm.response.json(); pm.expect(data.access_token).to.be.a(\"string\"); pm.collectionVariables.set(\"accessToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Monster Service endpoints",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/health",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Monster Service health is healthy\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().status).to.eql(\"healthy\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List monster catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/monsters",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "monsters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Catalogue is returned\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().length).to.be.greaterThan(0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get existing monster",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/monsters/1",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "monsters",
+                "1"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Existing monster is returned\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().id).to.eql(1);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get non-existent monster",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/monsters/999999",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "monsters",
+                "999999"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Unknown monster returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player collection",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Starter collection contains monsters\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().length).to.be.at.least(3);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid player ID format",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/not-a-number/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "not-a-number",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Invalid path parameter returns 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign starter collection (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/starter-collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "starter-collection"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Starter collection assignment succeeds\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().length).to.be.at.least(3);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid starter player ID",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/0/starter-collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "0",
+                "starter-collection"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Non-positive player ID is rejected\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Acquire monster 4 with internal token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Service-Token",
+                "value": "{{internalServiceToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_id\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Monster is acquired\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.expect(pm.response.json().player_id).to.eql(Number(pm.collectionVariables.get(\"playerId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate monster acquisition",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Service-Token",
+                "value": "{{internalServiceToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_id\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Duplicate ownership returns 409\", function () { pm.expect(pm.response.code).to.equal(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject acquisition without internal token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_id\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Missing internal token returns 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject acquisition of unknown monster",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Service-Token",
+                "value": "{{internalServiceToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_id\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Unknown monster returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "testPassword",
+      "value": "MonsterTamerTest!2026",
+      "type": "default"
+    },
+    {
+      "key": "accessToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxOCIsImV4cCI6MTc5NzI5MTY4MX0.1kDTq8KCT6byMaMl2Z15cvvbLnxs8Pg03_gxvNwXtgc",
+      "type": "default"
+    },
+    {
+      "key": "testUsername",
+      "value": "ase_bruno_1797290198655",
+      "type": "default"
+    },
+    {
+      "key": "testEmail",
+      "value": "ase_bruno_1797289595764@example.test",
+      "type": "default"
+    },
+    {
+      "key": "playerId",
+      "value": 19,
+      "type": "default"
+    },
+    {
+      "key": "monsterBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "internalServiceToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "monsterbaseurl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "bruno1@gmail.com",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "Samitha_0000",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userbaseurl",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

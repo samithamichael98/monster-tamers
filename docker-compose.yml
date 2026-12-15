@@ -29,9 +29,10 @@ services:
       USER_DB_HOST: user-db
       USER_DB_PORT: "5432"
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-      MONSTER_SERVICE_URL: http://monster-service:8002
-      TEAM_SERVICE_URL: http://team-service:8003
-      ENCOUNTER_SERVICE_URL: http://encounter-service:8004
+      MONSTER_SERVICE_URL: https://monster-service:8002
+      TEAM_SERVICE_URL: https://team-service:8003
+      ENCOUNTER_SERVICE_URL: https://encounter-service:8004
+      SSL_CERT_FILE: /app/services/user_service/certs/services-ca-bundle.crt
     ports:
       - "127.0.0.1:8001:8001"
     depends_on:
@@ -68,10 +69,13 @@ services:
       dockerfile: services/monster_service/Dockerfile
     container_name: monster-tamers-monster-service
     restart: unless-stopped
+    volumes:
+      - ./static:/app/static
     environment:
       MONSTER_DB_PASSWORD: ${MONSTER_DB_PASSWORD}
       MONSTER_DB_HOST: monster-db
       MONSTER_DB_PORT: "5432"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
@@ -106,8 +110,9 @@ services:
       TEAM_DB_PASSWORD: ${TEAM_DB_PASSWORD}
       TEAM_DB_HOST: team-db
       TEAM_DB_PORT: "5432"
-      MONSTER_SERVICE_URL: http://monster-service:8002
-      TEAM_SERVICE_URL: http://team-service:8003
+      MONSTER_SERVICE_URL: https://monster-service:8002
+      SSL_CERT_FILE: /app/services/monster_service/certs/monster-service.crt
+      TEAM_SERVICE_URL: https://team-service:8003
       ENCOUNTER_SERVICE_URL: http://encounter-service:8004
     ports:
       - "127.0.0.1:8003:8003"
@@ -145,8 +150,11 @@ services:
       ENCOUNTER_DB_PASSWORD: ${ENCOUNTER_DB_PASSWORD}
       ENCOUNTER_DB_HOST: encounter-db
       ENCOUNTER_DB_PORT: "5432"
-      TEAM_SERVICE_URL: http://team-service:8003
-      MONSTER_SERVICE_URL: http://monster-service:8002
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      TEAM_SERVICE_URL: https://team-service:8003
+      MONSTER_SERVICE_URL: https://monster-service:8002
+      SSL_CERT_FILE: /app/services/encounter_service/certs/services-ca-bundle.crt
     ports:
       - "127.0.0.1:8004:8004"
     depends_on:
@@ -155,6 +163,35 @@ services:
       team-service:
         condition: service_started
       monster-service:
+        condition: service_started
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: monster-tamers-api-gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      user-service:
+        condition: service_started
+      monster-service:
+        condition: service_started
+      team-service:
+        condition: service_started
+      encounter-service:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: monster-tamers-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      gateway:
         condition: service_started
 
 volumes:

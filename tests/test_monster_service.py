@@ -1,5 +1,7 @@
 
 import pytest
+import services.monster_service.main as monster_main
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -10,7 +12,14 @@ from services.monster_service.database import Base, get_db
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+
+    monkeypatch.setattr(
+    monster_main,
+    "INTERNAL_SERVICE_TOKEN",
+    "test-internal-token",
+)
+    
     test_engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -112,14 +121,15 @@ def test_acquire_monster(client):
     response = client.post(
         "/players/1/collection",
         json={"monster_id": 4},
+        headers={"X-Internal-Service-Token": "test-internal-token"},
     )
     assert response.status_code == 201
-
 
 def test_acquire_already_owned_monster(client):
     response = client.post(
         "/players/1/collection",
         json={"monster_id": 1},
+        headers={"X-Internal-Service-Token": "test-internal-token"},
     )
     assert response.status_code == 409
 
@@ -128,6 +138,7 @@ def test_acquire_unknown_monster(client):
     response = client.post(
         "/players/1/collection",
         json={"monster_id": 999},
+        headers={"X-Internal-Service-Token": "test-internal-token"},
     )
     assert response.status_code == 404
 
@@ -136,9 +147,9 @@ def test_acquire_invalid_monster_id(client):
     response = client.post(
         "/players/1/collection",
         json={"monster_id": -1},
+        headers={"X-Internal-Service-Token": "test-internal-token"},
     )
     assert response.status_code == 422
-
 
 
 def test_assign_starter_collection(client):

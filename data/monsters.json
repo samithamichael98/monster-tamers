@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "name": "Flameling",
+    "type": "Fire",
+    "attack": 95,
+    "defense": 55,
+    "image_url": "/static/monsters/flameling.png"
+  },
+  {
+    "id": 2,
+    "name": "Aquaris",
+    "type": "Water",
+    "attack": 65,
+    "defense": 85,
+    "image_url": "/static/monsters/aquaris.png"
+  },
+  {
+    "id": 3,
+    "name": "Stonehorn",
+    "type": "Earth",
+    "attack": 55,
+    "defense": 95,
+    "image_url": "/static/monsters/stonehorn.png"
+  },
+  {
+    "id": 4,
+    "name": "Shadowling",
+    "type": "Shadow",
+    "attack": 100,
+    "defense": 50,
+    "image_url": "/static/monsters/shadowling.png"
+  },
+  {
+    "id": 5,
+    "name": "Leafiris",
+    "type": "Nature",
+    "attack": 75,
+    "defense": 75,
+    "image_url": "/static/monsters/nature.png"
+  },
+  {
+    "id": 6,
+    "name": "Voltstrike",
+    "type": "Electric",
+    "attack": 105,
+    "defense": 45,
+    "image_url": "/static/monsters/electric.png"
+  },
+  {
+    "id": 7,
+    "name": "Frostcore",
+    "type": "Ice",
+    "attack": 70,
+    "defense": 80,
+    "image_url": "/static/monsters/ice.png"
+  },
+  {
+    "id": 8,
+    "name": "Skyflare",
+    "type": "Wind",
+    "attack": 60,
+    "defense": 90,
+    "image_url": "/static/monsters/wind.png"
+  },
+  {
+    "id": 9,
+    "name": "Magmalius",
+    "type": "Lava",
+    "attack": 90,
+    "defense": 60,
+    "image_url": "/static/monsters/lava.png"
+  },
+  {
+    "id": 10,
+    "name": "Lumira",
+    "type": "Light",
+    "attack": 80,
+    "defense": 70,
+    "image_url": "/static/monsters/light.png"
+  }
+]

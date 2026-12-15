@@ -1,0 +1,660 @@
+{
+  "info": {
+    "name": "Encounter Service - Component Tests",
+    "description": "Direct HTTPS component tests for Encounter Service. Run in order. Setup registers a player with starter monsters. The selected starter team versus monster 3 is a deterministic successful encounter in the current game rules.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Setup (User Service dependency)",
+      "item": [
+        {
+          "name": "01 Register a unique test player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{userBaseUrl}}/register",
+              "protocol": "",
+              "host": [
+                "{{userBaseUrl}}"
+              ],
+              "path": [
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const unique = \"ase_bruno_\" + Date.now();",
+                  "",
+                  "pm.collectionVariables.set(\"testUsername\", unique);",
+                  "pm.variables.set(\"testEmail\", `${unique}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Registration creates a player and returns an ID\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const data = pm.response.json(); pm.collectionVariables.set(\"playerId\", data.id); pm.expect(data.username).to.eql(pm.collectionVariables.get(\"testUsername\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Login and save JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{userBaseUrl}}/login",
+              "protocol": "",
+              "host": [
+                "{{userBaseUrl}}"
+              ],
+              "path": [
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Login returns a bearer token\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "const data = pm.response.json(); pm.expect(data.access_token).to.be.a(\"string\"); pm.collectionVariables.set(\"accessToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Encounter Service endpoints",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/health",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Encounter Service health is healthy\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().status).to.eql(\"healthy\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List available encounters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters/available",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters",
+                "available"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Available encounters are returned\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().length).to.be.greaterThan(0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create successful encounter using starter team",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"team_monster_ids\": [\n    1,\n    2,\n    3\n  ],\n  \"wild_monster_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Encounter is resolved and persisted\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const d=pm.response.json(); pm.expect(d.outcome).to.eql(\"SUCCESS\"); pm.expect(d.reward_status).to.eql(\"DELIVERED\"); pm.collectionVariables.set(\"encounterId\",d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate monster IDs in encounter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"team_monster_ids\": [\n    1,\n    1,\n    3\n  ],\n  \"wild_monster_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Duplicate team members are rejected\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get own encounter history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/players/{{playerId}}/encounters",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Own history is accessible\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject another player history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/players/999999/encounters",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "999999",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Access to another player history is forbidden\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get created encounter details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters/{{encounterId}}",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters",
+                "{{encounterId}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Encounter details are accessible to owner\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"encounterId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unknown encounter details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters/999999",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters",
+                "999999"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Unknown encounter returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry already delivered reward (idempotency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters/{{encounterId}}/retry-reward",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters",
+                "{{encounterId}}",
+                "retry-reward"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Retry is idempotent for delivered reward\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().reward_status).to.eql(\"DELIVERED\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject history request without JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/players/{{playerId}}/encounters",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Unauthenticated history request returns 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject retry for unknown encounter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{encounterBaseUrl}}/encounters/999999/retry-reward",
+              "protocol": "",
+              "host": [
+                "{{encounterBaseUrl}}"
+              ],
+              "path": [
+                "encounters",
+                "999999",
+                "retry-reward"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Unknown encounter reward retry returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "testPassword",
+      "value": "MonsterTamerTest!2026",
+      "type": "default"
+    },
+    {
+      "key": "accessToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyNiIsImV4cCI6MTc5NzI5MzIyN30.R4YBqa6vizFouUwuYgdaurcTT_05PLUWEbh6socQLqM",
+      "type": "default"
+    },
+    {
+      "key": "encounterId",
+      "value": 156,
+      "type": "default"
+    },
+    {
+      "key": "testUsername",
+      "value": "ase_bruno_1797291423820",
+      "type": "default"
+    },
+    {
+      "key": "testEmail",
+      "value": "ase_bruno_1797291403208@example.test",
+      "type": "default"
+    },
+    {
+      "key": "playerId",
+      "value": 26,
+      "type": "default"
+    },
+    {
+      "key": "encounterBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "encounterbaseurl",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

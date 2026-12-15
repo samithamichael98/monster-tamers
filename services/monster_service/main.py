@@ -1,10 +1,36 @@
-from fastapi import FastAPI, Depends, HTTPException
+import os
+import secrets
+
+from fastapi import FastAPI, Depends, HTTPException, Header
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi.staticfiles import StaticFiles
 from services.monster_service.database import Base, engine, get_db
 from services.monster_service import models
 from services.monster_service.schemas import MonsterResponse, MonsterAcquire
+from services.monster_service.seed_monsters import seed_monsters
+
+
+
+INTERNAL_SERVICE_TOKEN = os.getenv("INTERNAL_SERVICE_TOKEN")
+
+
+def verify_internal_service_token(
+    internal_token: str | None = Header(default=None, alias="X-Internal-Service-Token"),
+):
+    if not INTERNAL_SERVICE_TOKEN:
+        raise HTTPException(
+            status_code=500,
+            detail="Internal service authentication is not configured",
+        )
+
+    if internal_token is None or not secrets.compare_digest(
+        internal_token, INTERNAL_SERVICE_TOKEN
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Unauthorized service request",
+        )
 
 app = FastAPI(
     title="Myth.exe - Monster Service",
@@ -17,7 +43,11 @@ STATIC_DIR = Path(__file__).resolve().parents[2] / "static"
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-Base.metadata.create_all(bind=engine)
+if os.getenv("TESTING") != "1":
+    Base.metadata.create_all(bind=engine)
+
+    with Session(engine) as db:
+        seed_monsters(db)
 
 
 @app.get("/health")
@@ -118,6 +148,7 @@ def assign_starter_collection(
 def acquire_monster(
     player_id: int,
     request: MonsterAcquire,
+    _: None = Depends(verify_internal_service_token),
     db: Session = Depends(get_db),
 ):
     monster = db.get(models.MonsterDB, request.monster_id)
