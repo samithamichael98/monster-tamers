@@ -6,6 +6,7 @@ from fastapi import (
     Response,
     UploadFile,
     File,
+    Header,
 )
 from sqlalchemy.orm import Session
 from io import BytesIO
@@ -416,6 +417,7 @@ def get_my_profile(
 @app.get("/me/progress")
 def get_my_progress(
     user_id: int = Depends(get_current_user_id),
+    authorization: str = Header(...),
     db: Session = Depends(get_db),
 ):
     current_user = (
@@ -447,6 +449,7 @@ def get_my_progress(
 
         encounters_response = httpx.get(
             f"{ENCOUNTER_SERVICE_URL}/players/{user_id}/encounters",
+             headers={"Authorization": authorization},
             timeout=5.0,
         )
 

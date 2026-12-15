@@ -1,15 +1,62 @@
-# Myth.exe
+<div align="center">
 
-Myth.exe is a monster-collection and encounter game built using a
-microservices architecture. Players can register, collect monsters,
-create teams, participate in encounters, obtain monster rewards, and
-track their progress.
+# 🐉 Myth.exe
 
-The application consists of four independently deployed backend
-microservices, an API Gateway, a graphical frontend, and separate
-PostgreSQL databases for each service.
+### Build your team. Enter the arena. Become a legend.
 
-Docker Compose orchestrates the application and its services.
+*A monster-collection and battle game powered by a microservices architecture.*
+
+[Architecture](#-architecture) · [Getting Started](#-getting-started) · [API Reference](#-api-endpoints) · [Testing](#-running-tests) · [Security](#-security-considerations)
+
+</div>
+
+---
+
+## 🎮 Project Overview
+
+**Myth.exe** is a monster-collection and encounter game. Players can register, collect monsters, build teams, challenge encounters, earn monster rewards, and track their progress.
+
+The platform is built from **four independently deployed backend microservices**, an **API Gateway**, a graphical frontend, and **separate PostgreSQL databases** owned by each service. Docker Compose orchestrates the application for local development.
+
+### ✨ Key Features
+
+- 👤 Player registration, login, profiles, and progress tracking
+- 🐲 Monster catalogue, starter collection, and monster rewards
+- 🛡️ Team creation, validation, and power calculation
+- ⚔️ Encounter resolution, battle history, and reward retries
+- 🔐 JWT-based authentication and HTTPS communication
+- 🧪 Automated tests and Bruno/Postman API collections
+
+### 🧰 Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Backend | Python · FastAPI |
+| Data | PostgreSQL · SQLAlchemy |
+| Frontend | HTML · CSS · JavaScript · Nginx |
+| Infrastructure | Docker · Docker Compose |
+| API & Testing | OpenAPI · Swagger UI · pytest · Bruno/Postman · Locust |
+
+---
+
+## 📚 Table of Contents
+
+- [Group Information](#1-group-information)
+- [Architecture](#-architecture)
+- [OpenAPI Specifications](#3-openapi-specifications)
+- [Implementation Status](#4-implementation-status)
+- [Requirements and HTTPS Certificates](#5-requirements)
+- [Running the Application](#-getting-started)
+- [API Endpoints](#-api-endpoints)
+- [Complete Game Loop](#8-complete-game-loop-through-the-api-gateway)
+- [Monster Catalogue](#9-monster-catalogue-initialization)
+- [Running Tests](#-running-tests)
+- [Stopping the Application](#11-stopping-the-application)
+- [Troubleshooting](#12-troubleshooting)
+- [Security Considerations](#-security-considerations)
+- [Additional Information](#14-additional-information)
+
+---
 
 ------------------------------------------------------------------------
 
@@ -26,7 +73,7 @@ Docker Compose orchestrates the application and its services.
 
 ------------------------------------------------------------------------
 
-## 2. Architecture
+## 🏗️ Architecture
 
 The application consists of four independently deployed microservices
 and an API Gateway.
@@ -54,23 +101,23 @@ normally routed through the API Gateway.
 
 ### Service Overview
 
-  Component             Port Responsibility
-  ------------------- ------ --------------------------------------------
-  Frontend              3000 Graphical game interface
-  API Gateway           8000 Central entry point and request routing
-  User Service          8001 User accounts, authentication and profiles
-  Monster Service       8002 Monster catalogue and player collections
-  Team Service          8003 Player teams
-  Encounter Service     8004 Encounters, battle results and history
+| Component | Port | Responsibility |
+| --- | ---: | --- |
+| Frontend | `3000` | Graphical game interface |
+| API Gateway | `8000` | Central entry point and request routing |
+| User Service | `8001` | User accounts, authentication and profiles |
+| Monster Service | `8002` | Monster catalogue and player collections |
+| Team Service | `8003` | Player teams |
+| Encounter Service | `8004` | Encounters, battle results and history |
 
 ### Database Overview
 
-  Database               Host port Database name    Database user
-  -------------------- ----------- ---------------- ---------------------
-  User Database               5433 `user_db`        `user_service`
-  Monster Database            5434 `monster_db`     `monster_service`
-  Team Database               5435 `team_db`        `team_service`
-  Encounter Database          5436 `encounter_db`   `encounter_service`
+| Database | Host port | Database name | Database user |
+| --- | ---: | --- | --- |
+| User Database | `5433` | `user_db` | `user_service` |
+| Monster Database | `5434` | `monster_db` | `monster_service` |
+| Team Database | `5435` | `team_db` | `team_service` |
+| Encounter Database | `5436` | `encounter_db` | `encounter_service` |
 
 Each service accesses and manages its own database.
 
@@ -91,13 +138,13 @@ The OpenAPI JSON specifications are available in the `docs/` directory:
 FastAPI provides interactive Swagger UI for the API Gateway and
 individual services.
 
-  Component           Swagger UI
-  ------------------- -----------------------------
-  API Gateway         https://localhost:8000/docs
-  User Service        https://localhost:8001/docs
-  Monster Service     https://localhost:8002/docs
-  Team Service        https://localhost:8003/docs
-  Encounter Service   https://localhost:8004/docs
+| Component | Swagger UI |
+| --- | --- |
+| API Gateway | <https://localhost:8000/docs> |
+| User Service | <https://localhost:8001/docs> |
+| Monster Service | <https://localhost:8002/docs> |
+| Team Service | <https://localhost:8003/docs> |
+| Encounter Service | <https://localhost:8004/docs> |
 
 Clients should normally access backend functionality through the HTTPS
 API Gateway on port `8000`. The frontend uses `https://localhost:8000`
@@ -157,82 +204,166 @@ Install the following before running the project:
 -   `mkcert` for generating a locally trusted development certificate
     for the API Gateway
 
-### HTTPS Development Certificate
+### HTTPS Development Certificate (macOS, Windows and Linux)
 
-The frontend communicates with the API Gateway over HTTPS. Each
-developer must create and trust a local development CA on their own
-computer. Do not copy another developer's CA private key or Gateway
-private key.
+The frontend communicates with the API Gateway over HTTPS. Every developer
+must generate and trust a local development CA and Gateway certificate on
+their own computer. The steps below use `mkcert`, which supports macOS,
+Windows and common Linux distributions.
 
-#### macOS setup
+**Important:** Do not copy another developer's CA private key or Gateway
+private key. The CA private key (`rootCA-key.pem`) must never be shared.
 
-Install `mkcert` using Homebrew:
+#### 1. Install mkcert
 
-``` bash
+Choose the instructions for your operating system.
+
+**macOS (Homebrew)**
+
+```bash
 brew install mkcert
+# Optional: install NSS support if you use Firefox
+brew install nss
 ```
 
-Install the local development CA into the macOS trust store:
+**Windows (Chocolatey)**
 
-``` bash
+Run PowerShell as Administrator:
+
+```powershell
+choco install mkcert
+```
+
+Alternatively, install with Scoop:
+
+```powershell
+scoop bucket add extras
+scoop install mkcert
+```
+
+If certificate installation fails because of permissions, run the terminal
+with Administrator privileges.
+
+**Linux**
+
+First install the NSS tools required by `mkcert`:
+
+```bash
+# Debian / Ubuntu
+sudo apt install libnss3-tools
+
+# Fedora / RHEL / CentOS
+sudo dnf install nss-tools
+
+# Arch Linux
+sudo pacman -S nss
+
+# openSUSE
+sudo zypper install mozilla-nss-tools
+```
+
+Then install `mkcert` using your distribution's package manager, Homebrew on
+Linux, or a pre-built binary from the official releases:
+
+- https://github.com/FiloSottile/mkcert/releases
+
+For example, on distributions where the package is available:
+
+```bash
+sudo apt install mkcert
+```
+
+#### 2. Install and trust your local development CA
+
+Run this command on your own computer (not inside a Docker container):
+
+```bash
 mkcert -install
 ```
 
-From the project root, generate a Gateway certificate for `localhost`
-and `127.0.0.1`:
+This creates a local CA and adds it to the supported system trust store.
+If you use Firefox on macOS or Linux, install NSS support as described above
+and restart Firefox after the CA is installed.
 
-``` bash
+#### 3. Generate the Gateway certificate
+
+Run the command from the project root. It creates a certificate valid for
+both `localhost` and `127.0.0.1`, using the paths expected by the Gateway.
+
+**macOS and Linux (Bash / Zsh)**
+
+```bash
+mkdir -p gateway/certs
 mkcert \
   -cert-file gateway/certs/gateway.crt \
   -key-file gateway/certs/gateway.key \
   localhost 127.0.0.1
 ```
 
-Verify the certificate:
+**Windows (PowerShell)**
 
-``` bash
+```powershell
+New-Item -ItemType Directory -Force gateway/certs | Out-Null
+mkcert -cert-file gateway/certs/gateway.crt -key-file gateway/certs/gateway.key localhost 127.0.0.1
+```
+
+#### 4. (Optional) Verify the generated certificate
+
+If OpenSSL is installed, verify that the Gateway certificate chains to your
+local `mkcert` CA.
+
+**macOS and Linux**
+
+```bash
 openssl verify \
   -CAfile "$(mkcert -CAROOT)/rootCA.pem" \
   gateway/certs/gateway.crt
 ```
 
+**Windows (PowerShell)**
+
+```powershell
+$caroot = mkcert -CAROOT
+openssl verify -CAfile "$caroot/rootCA.pem" gateway/certs/gateway.crt
+```
+
 Expected result:
 
-``` text
+```text
 gateway/certs/gateway.crt: OK
 ```
 
-Build and start the application after generating the certificate:
+#### 5. Start the application
 
-``` bash
+After generating the certificate, build and start the application:
+
+```bash
 docker compose up -d --build
 ```
 
-The generated Gateway certificate and private key are local development
-files. They must not be committed or shared. The CA private key is
-stored in the local `mkcert` directory and must never be copied to
-another developer's machine.
+Each developer must repeat the CA installation and certificate-generation
+steps on their own computer. The generated Gateway certificate and private
+key are local development files and must not be committed or shared. The
+CA private key is stored in the local `mkcert` directory and must never be
+copied to another developer's machine.
 
-**Repository maintenance:** the current repository has previously
-tracked `gateway/certs/gateway.crt` and `gateway/certs/gateway.key`. To
-make the per-developer workflow safe, the maintainers must add these
-paths to `.gitignore` and remove the existing tracked copies from Git's
-index (without deleting the local files) before committing this
-certificate workflow. Until that repository change is made, regenerating
-these files will appear as modifications to tracked files; do not commit
-those certificate or key changes.
+**Repository maintenance:** the repository may contain previously tracked
+copies of `gateway/certs/gateway.crt` and `gateway/certs/gateway.key`. These
+paths should be listed in `.gitignore`, and any tracked copies should be
+removed from Git's index (without deleting local files) before committing
+this certificate workflow. Until that cleanup is complete, regenerating
+the files may appear as modifications; do not commit certificate or key
+changes.
 
-Every developer must repeat the `mkcert` installation and
-certificate-generation steps locally. Each developer has their own local
-CA and matching Gateway certificate.
+`mkcert` is intended for local development only. Do not use these
+certificates in production or distribute the local CA private key.
 
-> These instructions describe the current macOS development workflow.
-> Windows and Linux trust-store setup should be documented separately if
-> those platforms are used by the team.
+For platform-specific installation details, see the official
+[mkcert documentation](https://github.com/FiloSottile/mkcert#installation).
 
 ------------------------------------------------------------------------
 
-## 6. Running the Application
+## 🚀 Getting Started
 
 ### 6.1 Clone the Repository
 
@@ -260,11 +391,57 @@ JWT_SECRET_KEY=your_long_random_jwt_secret
 INTERNAL_SERVICE_TOKEN=your_internal_service_token
 ```
 
-Use secure values for passwords, JWT secrets and internal service
-tokens.
+Generate **strong, unique values** for every password and token. Python's built-in `secrets` module uses a cryptographically secure source of randomness and is included with Python—no extra package is required.
 
-**Do not commit real database passwords, JWT secrets or internal service
-tokens to GitHub.**
+> [!IMPORTANT]
+> The values generated below are real credentials. Keep them private, use them only in your local development environment, and never paste them into GitHub, screenshots, issue trackers, or chat messages.
+
+#### 🔑 Generate your project secrets
+
+**Step 1 — Create `generate_secrets.py`** in the project root and paste in this script:
+
+```python
+import secrets
+
+# Generate a different, URL-safe secret for each environment variable.
+SECRET_NAMES = (
+    "POSTGRES_PASSWORD",
+    "USER_DB_PASSWORD",
+    "MONSTER_DB_PASSWORD",
+    "TEAM_DB_PASSWORD",
+    "ENCOUNTER_DB_PASSWORD",
+    "JWT_SECRET_KEY",
+    "INTERNAL_SERVICE_TOKEN",
+)
+
+print("# Copy these values into your local .env file")
+for name in SECRET_NAMES:
+    print(f"{name}={secrets.token_urlsafe(32)}")
+```
+
+**Step 2 — Run the generator** from your terminal:
+
+```bash
+python generate_secrets.py
+```
+
+If your system uses `python3` as the command, run `python3 generate_secrets.py` instead. The script prints seven independent values.
+
+**Step 3 — Configure your local `.env`**
+
+Copy the generated output into `.env`, replacing the example placeholders. Keep the variable names exactly as shown and do not reuse a secret across services.
+
+**Step 4 — Protect your credentials**
+
+Make sure `.env` is listed in `.gitignore`. For example:
+
+```gitignore
+.env
+.env.*
+!.env.example
+```
+
+Keep `.env.example` limited to empty or clearly fake placeholders. Do not commit generated output, real database passwords, JWT secrets, internal service tokens, private keys, or local certificates. The helper script contains no secret by itself, so it does not need to be treated as a credential. If a real secret was ever committed or shared, rotate it immediately—removing it from the latest commit is not enough.
 
 ### 6.3 Build and Start the Services
 
@@ -317,15 +494,15 @@ Replace `user-service` with the service name when necessary.
 
 ### 6.7 Access the Application
 
-  Component                   URL
-  --------------------------- -----------------------------
-  Frontend                    http://localhost:3000
-  API Gateway                 https://localhost:8000
-  API Gateway Swagger         https://localhost:8000/docs
-  User Service Swagger        https://localhost:8001/docs
-  Monster Service Swagger     https://localhost:8002/docs
-  Team Service Swagger        https://localhost:8003/docs
-  Encounter Service Swagger   https://localhost:8004/docs
+| Component | URL |
+| --- | --- |
+| Frontend | <http://localhost:3000> |
+| API Gateway | <https://localhost:8000> |
+| API Gateway Swagger | <https://localhost:8000/docs> |
+| User Service Swagger | <https://localhost:8001/docs> |
+| Monster Service Swagger | <https://localhost:8002/docs> |
+| Team Service Swagger | <https://localhost:8003/docs> |
+| Encounter Service Swagger | <https://localhost:8004/docs> |
 
 ### 6.8 Check Service Health
 
@@ -340,7 +517,7 @@ the Gateway rather than accessing internal services directly.
 
 ------------------------------------------------------------------------
 
-## 7. API Endpoints
+## 🔌 API Endpoints
 
 The API Gateway acts as the centralized entry point for client requests
 and forwards them to the appropriate microservice.
@@ -718,7 +895,7 @@ curl -X POST https://localhost:8000/api/users/me/starter-collection \
 
 ------------------------------------------------------------------------
 
-## 10. Running Tests
+## 🧪 Running Tests
 
 The project includes automated tests for the microservices.
 
@@ -753,6 +930,64 @@ HTTP calls where appropriate. This allows the test suite to run without
 starting the complete Docker Compose application.
 
 PostgreSQL is used by the services during normal application runtime.
+
+### 10.4 Bruno/Postman Collections
+
+The repository also includes four Postman Collection v2.1-compatible JSON
+collections under `tests/bruno/`. They can be imported into Postman or Bruno
+for manual component and integration testing:
+
+| Collection | Purpose |
+| --- | --- |
+| `Monster Service - Component Tests.json` | Tests the Monster Service, including catalogue retrieval, player collections, starter assignment, and protected monster acquisition. |
+| `Team Service - Component Tests.json` | Tests team creation, listing, replacement, removal, and validation scenarios. |
+| `Encounter Service - Component Tests.json` | Tests available encounters, encounter resolution, history, ownership checks, and reward retry behaviour. |
+| `Myth.exe - Gateway Integration Tests.json` | Exercises the complete player workflow through the HTTPS API Gateway, from registration and login to teams, encounters, rewards, history, and progress. |
+
+The three component collections contain setup requests that register a
+unique test player through the User Service and log in to obtain a JWT.
+The generated player ID and access token are saved in collection variables
+for use by subsequent requests. The Team Service collection also acquires
+an additional monster for its replacement test. The Gateway integration
+collection performs its registration and login setup through the Gateway
+itself.
+
+Before running the collections:
+
+1. Start the application using Docker Compose and confirm that the required
+   services are healthy.
+2. Generate and trust the local development certificates as described in
+   [Section 5](#5-requirements).
+3. Import the required JSON collection into Bruno or Postman.
+4. Configure the collection base-URL variables to point to the appropriate
+   local HTTPS endpoints:
+
+   | Variable | Local development URL |
+   | --- | --- |
+   | `userBaseUrl` | `https://localhost:8001` |
+   | `monsterBaseUrl` | `https://localhost:8002` |
+   | `teamBaseUrl` | `https://localhost:8003` |
+   | `encounterBaseUrl` | `https://localhost:8004` |
+   | `gatewayBaseUrl` | `https://localhost:8000` |
+
+5. For Monster Service tests that acquire a monster, configure the
+   `internalServiceToken` variable with the same local value used by the
+   backend. Do not expose this token to the frontend.
+6. Run the setup requests first, then execute the remaining requests in
+   the collection. The Gateway integration collection should be run
+   against the Gateway URL; component collections should use their
+   corresponding service URLs.
+
+The setup requests create test users and the integration tests can create
+teams, encounters, and persistent database records. Run them against a
+local development or disposable test database, not production data.
+
+**Credential and token handling:** test passwords, test email addresses,
+player IDs, JWT access tokens, internal service tokens, and other
+credentials must remain local. Replace any populated exported collection
+variables with placeholders or empty values before committing the collection
+files. Never commit live JWTs, real credentials, internal tokens, private
+keys, or local certificate files to version control.
 
 ------------------------------------------------------------------------
 
@@ -876,7 +1111,7 @@ application also automatically checks for pending rewards during login.
 
 ------------------------------------------------------------------------
 
-## 13. Security Considerations
+## 🔐 Security Considerations
 
 The application uses HTTPS for the API Gateway and backend service
 communication, together with authentication for user-related operations

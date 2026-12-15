@@ -1,0 +1,658 @@
+{
+  "info": {
+    "name": "Team Service - Component Tests",
+    "description": "Direct HTTPS component tests for Team Service. Run in order. Setup registers a test player and acquires monster 4 so replacement can be tested.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Setup (User and Monster Service dependencies)",
+      "item": [
+        {
+          "name": "01 Register a unique test player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{userBaseUrl}}/register",
+              "protocol": "",
+              "host": [
+                "{{userBaseUrl}}"
+              ],
+              "path": [
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const unique = \"ase_bruno_\" + Date.now();",
+                  "",
+                  "pm.collectionVariables.set(\"testUsername\", unique);",
+                  "pm.variables.set(\"testEmail\", `${unique}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Registration creates a player and returns an ID\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const data = pm.response.json(); pm.collectionVariables.set(\"playerId\", data.id); pm.expect(data.username).to.eql(pm.collectionVariables.get(\"testUsername\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Login and save JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{userBaseUrl}}/login",
+              "protocol": "",
+              "host": [
+                "{{userBaseUrl}}"
+              ],
+              "path": [
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Login returns a bearer token\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "const data = pm.response.json(); pm.expect(data.access_token).to.be.a(\"string\"); pm.collectionVariables.set(\"accessToken\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Acquire monster 4 for replacement test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Service-Token",
+                "value": "{{internalServiceToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{monsterBaseUrl}}/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{monsterBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_id\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Replacement monster is owned\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.expect(pm.response.json().player_id).to.eql(Number(pm.collectionVariables.get(\"playerId\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Team Service endpoints",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/health",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Team Service health is healthy\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().status).to.eql(\"healthy\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a valid three-monster team",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_ids\": [\n    1,\n    2,\n    3\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Team is created with three owned monsters\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const d=pm.response.json(); pm.expect(d.monster_ids).to.have.lengthOf(3); pm.collectionVariables.set(\"teamId\",d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate monsters in team",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_ids\": [\n    1,\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Duplicate team members are rejected\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List player teams",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Player teams are listed\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject malformed player ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/not-a-number/teams",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "not-a-number",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Malformed player ID returns 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace monster 1 with owned monster 4",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams/{{teamId}}/replace",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams",
+                "{{teamId}}",
+                "replace"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_monster_id\": 1,\n  \"new_monster_id\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Team member is replaced\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().monster_ids).to.include(4); pm.expect(pm.response.json().monster_ids).not.to.include(1);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject replacement with same monster ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams/{{teamId}}/replace",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams",
+                "{{teamId}}",
+                "replace"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_monster_id\": 2,\n  \"new_monster_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Same old and new IDs are rejected\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove monster 2 from team",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams/{{teamId}}/monsters/2",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams",
+                "{{teamId}}",
+                "monsters",
+                "2"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Team member is removed\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().monster_ids).not.to.include(2);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject removal of a monster not in team",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{teamBaseUrl}}/players/{{playerId}}/teams/{{teamId}}/monsters/999999",
+              "protocol": "",
+              "host": [
+                "{{teamBaseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerId}}",
+                "teams",
+                "{{teamId}}",
+                "monsters",
+                "999999"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Unknown team member returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "testPassword",
+      "value": "MonsterTamerTest!2026",
+      "type": "default"
+    },
+    {
+      "key": "accessToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMCIsImV4cCI6MTc5NzI5MjM5NH0.2vFiiiu70-lAltSbEDDFBqqOKetAbbCdyRaXAgu_UZo",
+      "type": "default"
+    },
+    {
+      "key": "teamId",
+      "value": 10,
+      "type": "default"
+    },
+    {
+      "key": "testUsername",
+      "value": "ase_bruno_1797290589595",
+      "type": "default"
+    },
+    {
+      "key": "testEmail",
+      "value": "ase_bruno_1797290537710@example.test",
+      "type": "default"
+    },
+    {
+      "key": "playerId",
+      "value": 20,
+      "type": "default"
+    },
+    {
+      "key": "userBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "monsterBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "internalServiceToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "teamBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userbaseurl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "monsterbaseurl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "teambaseurl",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

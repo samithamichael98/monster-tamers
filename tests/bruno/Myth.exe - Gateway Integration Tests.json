@@ -1,0 +1,970 @@
+{
+  "info": {
+    "name": "Myth.exe - Gateway Integration Tests",
+    "description": "End-to-end integration tests through the HTTPS API Gateway. Runs registration, login, collection, team, encounter, reward, history and progress checks. Use only a disposable test database because registration and encounter history are persisted.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Bootstrap through Gateway",
+      "item": [
+        {
+          "name": "01 Register player through Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/users/register",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const unique = \"ase_bruno_\" + Date.now();",
+                  "",
+                  "pm.collectionVariables.set(\"testUsername\", unique);",
+                  "pm.variables.set(\"testEmail\", `${unique}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Gateway registration succeeds\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const d=pm.response.json(); pm.collectionVariables.set(\"playerId\",d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Login through Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/users/login",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "const unique = \"ase_gateway_\" + Date.now();",
+                  "pm.collectionVariables.set(\"testUsername\", unique);",
+                  "pm.collectionVariables.set(\"testEmail\", unique + \"@example.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Gateway login returns JWT\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "const d=pm.response.json(); pm.collectionVariables.set(\"accessToken\",d.access_token); pm.expect(d.token_type).to.eql(\"bearer\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Full game flow and acceptance tests",
+      "item": [
+        {
+          "name": "Get authenticated profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/users/me",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Authenticated profile is returned\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"playerId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Browse monster catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/monsters",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monsters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Gateway returns monster catalogue\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player collection",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/monsters/players/{{playerId}}/collection",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monsters",
+                "players",
+                "{{playerId}}",
+                "collection"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Starter collection is persisted\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "const ids=pm.response.json().map(x=>x.id); [1,2,3].forEach(id=>pm.expect(ids).to.include(id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create team through Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/teams/players/{{playerId}}/teams",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "players",
+                "{{playerId}}",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_ids\": [\n    1,\n    2,\n    3\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Team creation is routed to Team Service\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const d=pm.response.json(); pm.collectionVariables.set(\"teamId\",d.id); pm.expect(d.monster_ids).to.have.lengthOf(3);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List teams through Gateway",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/teams/players/{{playerId}}/teams",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "players",
+                "{{playerId}}",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Created team is persisted and listed\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().some(t=>t.id===Number(pm.collectionVariables.get(\"teamId\")))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid team with duplicate IDs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/teams/players/{{playerId}}/teams",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "players",
+                "{{playerId}}",
+                "teams"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monster_ids\": [\n    1,\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Gateway preserves invalid-input response\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List available encounters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/encounters/available",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "encounters",
+                "available"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Available encounters are returned\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve successful encounter through Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/encounters",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"team_monster_ids\": [\n    1,\n    2,\n    3\n  ],\n  \"wild_monster_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Encounter result and reward are persisted\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const d=pm.response.json(); pm.expect(d.outcome).to.eql(\"SUCCESS\"); pm.expect(d.reward_status).to.eql(\"DELIVERED\"); pm.collectionVariables.set(\"encounterId\",d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid encounter input",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/encounters",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"team_monster_ids\": [\n    1,\n    1,\n    3\n  ],\n  \"wild_monster_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Invalid encounter is rejected\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get encounter history through Gateway",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/players/{{playerId}}/encounters",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "{{playerId}}",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"History contains created encounter\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().some(e=>e.id===Number(pm.collectionVariables.get(\"encounterId\")))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get encounter details through Gateway",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/encounters/{{encounterId}}",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "encounters",
+                "{{encounterId}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Encounter detail matches created result\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"encounterId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry delivered reward through Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/encounters/{{encounterId}}/retry-reward",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "encounters",
+                "{{encounterId}}",
+                "retry-reward"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Reward retry is idempotent\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json().reward_status).to.eql(\"DELIVERED\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get aggregated player progress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/users/me/progress",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "progress"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Player progress aggregates collection, teams and history\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.expect(pm.response.json()).to.be.an(\"object\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject history access for another player",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "",
+                "disabled": false,
+                "type": "default"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/players/999999/encounters",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "999999",
+                "encounters"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Ownership check prevents cross-player history access\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject protected endpoint without token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/users/me",
+              "protocol": "",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Protected profile endpoint requires authentication\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "testPassword",
+      "value": "MonsterTamerTest!2026",
+      "type": "default"
+    },
+    {
+      "key": "teamId",
+      "value": 11,
+      "type": "default"
+    },
+    {
+      "key": "encounterId",
+      "value": 155,
+      "type": "default"
+    },
+    {
+      "key": "testUsername",
+      "value": "ase_bruno_1797291227499",
+      "type": "default"
+    },
+    {
+      "key": "testEmail",
+      "value": "ase_gateway_1797291137343@example.test",
+      "type": "default"
+    },
+    {
+      "key": "playerId",
+      "value": 25,
+      "type": "default"
+    },
+    {
+      "key": "username",
+      "value": "ase_gateway_1797291440214",
+      "type": "default"
+    },
+    {
+      "key": "email",
+      "value": "ase_gateway_1797291440214@example.test",
+      "type": "default"
+    },
+    {
+      "key": "accessToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyNSIsImV4cCI6MTc5NzI5MzI0MH0.G3JIdKVHk6ttwJpop_8WCaPi2b-9i43jN7VWk2Bex58",
+      "type": "default"
+    },
+    {
+      "key": "gatewayBaseUrl",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "gatewaybaseurl",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}
