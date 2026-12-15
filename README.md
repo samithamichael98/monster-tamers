@@ -64,14 +64,14 @@ The platform is built from **four independently deployed backend microservices**
 
 **Group name:** Myth.exe
 
-  \#   Full name                  University email
-  ---- -------------------------- --------------------------------------
-  1    Samitha Piumanga Michael   s.michael@studenti.unipi.it
-  2    Abhinav Das                a.das6@studenti.unipi.it
-  3    Sara Xxx                   s.xxx10@studenti.unipi.it
-  4    Ebin Neelankavil Lenin     e.neelankavillenin@studenti.unipi.it
+| No. | Full name | University email |
+|---:|---|---|
+| 1 | Samitha Piumanga Michael | [s.michael@studenti.unipi.it](mailto:s.michael@studenti.unipi.it) |
+| 2 | Abhinav Das | [a.das6@studenti.unipi.it](mailto:a.das6@studenti.unipi.it) |
+| 3 | Sara Xxx | [s.xxx10@studenti.unipi.it](mailto:s.xxx10@studenti.unipi.it) |
+| 4 | Ebin Neelankavil Lenin | [e.neelankavillenin@studenti.unipi.it](mailto:e.neelankavillenin@studenti.unipi.it) |
 
-------------------------------------------------------------------------
+---
 
 ## 🏗️ Architecture
 

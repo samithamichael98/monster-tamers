@@ -279,7 +279,9 @@ def test_get_progress_with_valid_token(client, monkeypatch):
     )
     token = login_response.json()["access_token"]
 
-    def fake_get(url, timeout=5.0):
+    
+    def fake_get(url, timeout=5.0, headers=None):
+
         if url.endswith("/players/1/collection"):
             data = [{"monster_id": 1}, {"monster_id": 2}]
         elif url.endswith("/players/1/teams"):
